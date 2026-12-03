@@ -1,6 +1,6 @@
 import { TARGET_FIELDS, type TargetField } from "@asset-lens/contracts";
 import { Check, Column, CreateDateColumn, Entity, PrimaryColumn, Unique, UpdateDateColumn } from "typeorm";
-import { oneOf } from "../database/columnHelpers";
+import { oneOf } from "../columnHelpers";
 
 @Entity({ name: "learned_mapping" })
 @Unique("uq_learned_mapping_header", ["normalizedHeader"])

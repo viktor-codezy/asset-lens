@@ -1,12 +1,13 @@
 import Papa from "papaparse";
 import readExcelFile from "read-excel-file/node";
-
-export interface RawSheet {
-  name: string;
-  rows: string[][];
-}
-
-export type SpreadsheetErrorCode = "unsupported_type" | "unreadable_file" | "empty_file" | "too_large";
+import type { RawSheet, SpreadsheetErrorCode } from "./spreadsheet.interfaces";
+import {
+  CENTRAL_DIRECTORY_SIGNATURE,
+  END_OF_CENTRAL_DIRECTORY_SIGNATURE,
+  MAX_COLUMNS,
+  MAX_ROWS,
+  MAX_UNCOMPRESSED_BYTES,
+} from "./spreadsheet.constants";
 
 export class SpreadsheetError extends Error {
   constructor(
@@ -17,12 +18,6 @@ export class SpreadsheetError extends Error {
     this.name = "SpreadsheetError";
   }
 }
-
-export const MAX_ROWS = 20_000;
-const MAX_COLUMNS = 200;
-const MAX_UNCOMPRESSED_BYTES = 150 * 1024 * 1024;
-const CENTRAL_DIRECTORY_SIGNATURE = 0x02014b50;
-const END_OF_CENTRAL_DIRECTORY_SIGNATURE = 0x06054b50;
 
 export async function readSpreadsheet(fileName: string, content: Buffer): Promise<RawSheet[]> {
   const extension = fileName.toLowerCase().split(".").pop();

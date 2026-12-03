@@ -6,12 +6,8 @@ import { hash, verify } from "@node-rs/argon2";
 import { randomBytes } from "node:crypto";
 import type { Repository } from "typeorm";
 import { DatabaseConnectionService } from "../database/databaseConnection.service";
-import { AppUserEntity } from "./appUser.entity";
-
-interface TokenPayload {
-  sub: string;
-  email: string;
-}
+import { AppUserEntity } from "../database/entities/appUser.entity";
+import type { TokenPayload } from "./auth.interfaces";
 
 @Injectable()
 export class AuthService {

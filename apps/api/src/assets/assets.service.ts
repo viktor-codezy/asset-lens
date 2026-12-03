@@ -9,12 +9,13 @@ import { parseStorage } from "@asset-lens/extraction-engine";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { DataSource, type EntityManager } from "typeorm";
 import { DatabaseConnectionService } from "../database/databaseConnection.service";
-import { ImportSheetEntity } from "../imports/entities/importSheet.entity";
+import { ImportSheetEntity } from "../database/entities/importSheet.entity";
 import { ImportsService } from "../imports/imports.service";
 import type { UpdateAssetDto } from "./dto/updateAsset.dto";
-import { AssetEntity } from "./entities/asset.entity";
-import { AssetFieldEvidenceEntity } from "./entities/assetFieldEvidence.entity";
-import { AssetStorageEntity } from "./entities/assetStorage.entity";
+import { AssetEntity } from "../database/entities/asset.entity";
+import { AssetFieldEvidenceEntity } from "../database/entities/assetFieldEvidence.entity";
+import { AssetStorageEntity } from "../database/entities/assetStorage.entity";
+import type { EditedField } from "./asset.interfaces";
 
 @Injectable()
 export class AssetsService {
@@ -48,11 +49,6 @@ export class AssetsService {
     const sheet = await this.dataSource.manager.findOneByOrFail(ImportSheetEntity, { id: asset.importSheetId });
     return this.importsService.getImport(sheet.assetImportId);
   }
-}
-
-interface EditedField {
-  fieldName: CoreField;
-  value: string | number | null;
 }
 
 function parseDrives(storageText: string | null | undefined): StorageDrive[] | null {

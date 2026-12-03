@@ -1,5 +1,6 @@
 import type { ExtractedAsset } from "@asset-lens/contracts";
-import { toImportResponse, type IdentifiedTable } from "./importMapper";
+import { toImportResponse } from "./importMapper";
+import type { IdentifiedTable } from "./import.interfaces";
 
 const asset = (serialNumber: string): ExtractedAsset => ({
   sourceRowIndex: 1,

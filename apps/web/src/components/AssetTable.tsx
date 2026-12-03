@@ -4,27 +4,9 @@ import type { CoreField } from "@asset-lens/contracts";
 import { useState } from "react";
 import { displayValue } from "@/lib/assetFilters";
 import { toLabel } from "@/lib/labels";
-import type { AssetRow } from "./ImportReview";
-
-const COLUMNS: CoreField[] = [
-  "asset_type",
-  "manufacturer",
-  "model",
-  "serial_number",
-  "cpu",
-  "ram",
-  "storage",
-  "screen_size",
-];
-const PAGE_SIZE = 100;
-const CHECK_BELOW = 0.6;
-
-interface AssetTableProps {
-  rows: AssetRow[];
-  showSheet: boolean;
-  openRowKey: string | null;
-  onOpen: (rowKey: string) => void;
-}
+import type { AssetTableProps } from "./asset.interfaces";
+import { ASSET_FIELDS, CHECK_BELOW, PAGE_SIZE } from "./asset.constants";
+import type { AssetRow } from "./import.interfaces";
 
 export function AssetTable({ rows, showSheet, openRowKey, onOpen }: AssetTableProps) {
   const [pageIndex, setPageIndex] = useState(0);
@@ -49,7 +31,7 @@ export function AssetTable({ rows, showSheet, openRowKey, onOpen }: AssetTablePr
         <table className="w-full min-w-[1080px] border-collapse text-left text-[15px]">
           <thead className="text-sm text-muted">
             <tr className="border-b border-line">
-              {COLUMNS.map((field) => (
+              {ASSET_FIELDS.map((field) => (
                 <th key={field} scope="col" className="px-4 py-3 font-medium first:pl-5">
                   {toLabel(
                     field === "screen_size"
@@ -79,7 +61,7 @@ export function AssetTable({ rows, showSheet, openRowKey, onOpen }: AssetTablePr
                 onClick={() => onOpen(row.key)}
                 className={`cursor-pointer border-b border-line transition-colors last:border-0 ${row.key === openRowKey ? "bg-accent-soft" : "hover:bg-ground/70"}`}
               >
-                {COLUMNS.map((field) => (
+                {ASSET_FIELDS.map((field) => (
                   <AssetCell key={field} row={row} field={field} onOpen={onOpen} />
                 ))}
                 {showSheet && <td className="px-4 py-3 text-muted">{row.sheet.name}</td>}

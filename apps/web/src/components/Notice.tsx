@@ -1,9 +1,5 @@
 import type { ReactNode } from "react";
-
-const TONES = {
-  danger: "border-danger/25 bg-danger-soft text-danger",
-  warn: "border-warn/25 bg-warn-soft text-warn",
-};
+import { TONES } from "./notice.constants";
 
 export function Notice({ tone, title, children }: { tone: keyof typeof TONES; title: string; children?: ReactNode }) {
   return (

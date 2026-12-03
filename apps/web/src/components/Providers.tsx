@@ -3,11 +3,7 @@
 import type { ImportResponse } from "@asset-lens/contracts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-
-interface UnsavedImport {
-  unsavedImport: ImportResponse | null;
-  setUnsavedImport: (result: ImportResponse) => void;
-}
+import type { UnsavedImport } from "./import.interfaces";
 
 /** Holds a result the API could not save, so the user can still review and download it. */
 const UnsavedImportContext = createContext<UnsavedImport>({ unsavedImport: null, setUnsavedImport: () => undefined });

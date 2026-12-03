@@ -1,7 +1,6 @@
 import { Injectable, Logger, OnApplicationBootstrap, ServiceUnavailableException } from "@nestjs/common";
 import { DataSource } from "typeorm";
-
-const RETRY_INTERVAL_MS = 5000;
+import { RETRY_INTERVAL_MS } from "./database.constants";
 
 /** Lets the API start without Postgres: extraction still works, only saving is unavailable. */
 @Injectable()

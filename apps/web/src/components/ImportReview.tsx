@@ -1,27 +1,17 @@
 "use client";
 
-import { importToCsv, type AssetResponse, type ImportResponse, type SheetResponse } from "@asset-lens/contracts";
+import { importToCsv, type ImportResponse } from "@asset-lens/contracts";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { countByFilter, matchesFilter, matchesSearch, type AssetFilter } from "@/lib/assetFilters";
+import { countByFilter, matchesFilter, matchesSearch } from "@/lib/assetFilters";
 import { countOf } from "@/lib/labels";
 import { AssetDrawer } from "./AssetDrawer";
 import { AssetTable } from "./AssetTable";
 import { MappingEditor } from "./MappingEditor";
 import { Notice } from "./Notice";
-
-export interface AssetRow {
-  key: string;
-  asset: AssetResponse;
-  sheet: SheetResponse;
-}
-
-const FILTERS: { filter: AssetFilter; label: string }[] = [
-  { filter: "all", label: "All assets" },
-  { filter: "computers", label: "Computers" },
-  { filter: "not_computers", label: "Not computers" },
-  { filter: "to_check", label: "To check" },
-];
+import type { AssetFilter } from "@/lib/assetFilter.interfaces";
+import type { AssetRow } from "./import.interfaces";
+import { FILTERS } from "./import.constants";
 
 function download(fileName: string, content: string, type: string): void {
   const url = URL.createObjectURL(new Blob([content], { type }));

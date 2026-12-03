@@ -21,8 +21,7 @@ import type { Response } from "express";
 import { ExportQueryDto } from "./dto/exportQuery.dto";
 import { UpdateMappingDto } from "./dto/updateMapping.dto";
 import { ImportsService } from "./imports.service";
-
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
+import { MAX_FILE_BYTES } from "./import.constants";
 
 @ApiTags("imports")
 @Controller("imports")

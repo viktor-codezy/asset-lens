@@ -1,6 +1,5 @@
 import { formatStorage, type AssetResponse, type CoreField, type ImportResponse } from "@asset-lens/contracts";
-
-export type AssetFilter = "all" | "computers" | "not_computers" | "to_check";
+import type { AssetFilter } from "./assetFilter.interfaces";
 
 export function matchesFilter(asset: AssetResponse, filter: AssetFilter): boolean {
   if (filter === "computers") return asset.isComputer === true;

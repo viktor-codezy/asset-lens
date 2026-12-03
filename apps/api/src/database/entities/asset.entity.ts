@@ -11,8 +11,8 @@ import {
   Unique,
   UpdateDateColumn,
 } from "typeorm";
-import { numberTransformer, oneOf } from "../../database/columnHelpers";
-import { ImportSheetEntity } from "../../imports/entities/importSheet.entity";
+import { numberTransformer, oneOf } from "../columnHelpers";
+import { ImportSheetEntity } from "./importSheet.entity";
 
 @Entity({ name: "asset" })
 @Unique("uq_asset_source_row", ["importSheetId", "sourceRowIndex"])

@@ -1,6 +1,6 @@
 import { DRIVE_TYPES, type DriveType } from "@asset-lens/contracts";
 import { Check, Column, Entity, JoinColumn, ManyToOne, PrimaryColumn, Unique } from "typeorm";
-import { numberTransformer, oneOf } from "../../database/columnHelpers";
+import { numberTransformer, oneOf } from "../columnHelpers";
 import { AssetEntity } from "./asset.entity";
 
 @Entity({ name: "asset_storage" })

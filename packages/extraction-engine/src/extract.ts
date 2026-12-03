@@ -8,10 +8,9 @@ import {
   type SkippedRow,
   type TargetField,
 } from "@asset-lens/contracts";
-import { mapColumns, type LearnedMappings } from "./columns";
+import { mapColumns } from "./columns";
 import { parseDescription, removeLeadingBrand } from "./description";
-import type { RawSheet } from "./readSpreadsheet";
-import { locateTables, type LocatedTable } from "./tables";
+import { locateTables } from "./tables";
 import { cleanText } from "./text";
 import {
   findBrand,
@@ -24,6 +23,10 @@ import {
   parseStorage,
   unitFromHeader,
 } from "./values";
+import type { RawSheet } from "./spreadsheet.interfaces";
+import type { LearnedMappings } from "./column.interfaces";
+import type { LocatedTable } from "./table.interfaces";
+import type { Candidate } from "./extract.interfaces";
 
 export function extractSheets(sheets: RawSheet[], learnedMappings: LearnedMappings = new Map()): ExtractedTable[] {
   return sheets.flatMap(locateTables).map((table, position) => {
@@ -82,14 +85,6 @@ function isRepeatedHeader(row: string[], headers: (string | null)[]): boolean {
     .filter(({ cell }) => cell !== "");
   const sameCells = filled.filter(({ cell, header }) => cell.toLowerCase() === header?.toLowerCase());
   return sameCells.length >= 2 && sameCells.length / filled.length >= 0.6;
-}
-
-interface Candidate {
-  value: unknown;
-  confidence: number;
-  reason: string;
-  sourceColumnIndex: number | null;
-  sourceText: string | null;
 }
 
 /** Collects every possible value for each field and keeps the most trusted one. */

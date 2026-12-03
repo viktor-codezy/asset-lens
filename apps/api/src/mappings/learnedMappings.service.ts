@@ -3,7 +3,7 @@ import { normalizeHeader, type LearnedMappings } from "@asset-lens/extraction-en
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import type { EntityManager, Repository } from "typeorm";
-import { LearnedMappingEntity } from "./learnedMapping.entity";
+import { LearnedMappingEntity } from "../database/entities/learnedMapping.entity";
 
 @Injectable()
 export class LearnedMappingsService {

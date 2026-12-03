@@ -1,7 +1,6 @@
-import { formatStorage, type ImportResponse } from "./domain";
-
-/** Text starting with these characters can run as a formula in Excel. */
-const FORMULA_START = /^[=+\-@\t\r]/;
+import { formatStorage } from "./domain";
+import { FORMULA_START } from "./csv.constants";
+import type { ImportResponse } from "./domain.interfaces";
 
 function escapeCsvCell(value: string | number | boolean | null): string {
   if (value === null) return "";

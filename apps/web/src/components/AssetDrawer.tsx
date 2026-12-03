@@ -12,19 +12,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, updateAsset } from "@/lib/api";
 import { displayValue } from "@/lib/assetFilters";
 import { columnLetter, toLabel } from "@/lib/labels";
-import type { AssetRow } from "./ImportReview";
+import { ASSET_FIELDS } from "./asset.constants";
 import { Notice } from "./Notice";
-
-const FIELDS: CoreField[] = [
-  "asset_type",
-  "manufacturer",
-  "model",
-  "serial_number",
-  "cpu",
-  "ram",
-  "storage",
-  "screen_size",
-];
+import type { AssetRow } from "./import.interfaces";
 
 export function AssetDrawer({ row, canEdit, onClose }: { row: AssetRow; canEdit: boolean; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -99,7 +89,7 @@ export function AssetDrawer({ row, canEdit, onClose }: { row: AssetRow; canEdit:
               )}
             </div>
             <dl className="mt-3 divide-y divide-line border-y border-line">
-              {FIELDS.map((field) => (
+              {ASSET_FIELDS.map((field) => (
                 <FieldRow key={field} asset={asset} field={field} onActivate={setActiveField} />
               ))}
             </dl>

@@ -1,6 +1,5 @@
 import type { AssetWarning, ExtractedAsset } from "@asset-lens/contracts";
-
-const LOW_CONFIDENCE = 0.6;
+import { LOW_CONFIDENCE } from "./warning.constants";
 
 function serialKey(serialNumber: string): string {
   return serialNumber.toLowerCase().replace(/[^a-z0-9]/g, "");

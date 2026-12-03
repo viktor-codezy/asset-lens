@@ -3,9 +3,9 @@ import { JwtService } from "@nestjs/jwt";
 import request from "supertest";
 import type { App } from "supertest/types";
 import { DataSource } from "typeorm";
-import { SESSION_COOKIE, TOKEN_ISSUER } from "../src/auth/authSettings";
 import { saveUser } from "../src/auth/saveUser";
 import { createTestApp } from "./testApp";
+import { SESSION_COOKIE, TOKEN_ISSUER } from "../src/auth/auth.constants";
 
 const email = "person@example.test";
 const password = "a long test password";

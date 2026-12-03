@@ -6,9 +6,7 @@ import { useRef, useState, type DragEvent } from "react";
 import { uploadFile } from "@/lib/api";
 import { Notice } from "./Notice";
 import { useUnsavedImport } from "./Providers";
-
-const SAMPLES = ["sample_assets_1.xlsx", "sample_assets_2.csv"];
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
+import { MAX_FILE_BYTES, SAMPLES } from "./import.constants";
 
 export function UploadArea() {
   const router = useRouter();

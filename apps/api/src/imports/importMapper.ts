@@ -1,11 +1,6 @@
-import type { ExtractedTable, ImportResponse, SheetResponse } from "@asset-lens/contracts";
+import type { ImportResponse, SheetResponse } from "@asset-lens/contracts";
 import { computeWarnings } from "@asset-lens/extraction-engine";
-
-export interface IdentifiedTable extends ExtractedTable {
-  id: string | null;
-  /** Same order as `assets`. Empty when nothing was saved. */
-  assetIds: string[];
-}
+import type { IdentifiedTable } from "./import.interfaces";
 
 export function toImportResponse(
   id: string | null,

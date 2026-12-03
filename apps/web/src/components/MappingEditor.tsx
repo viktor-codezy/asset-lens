@@ -12,9 +12,7 @@ import { useState } from "react";
 import { updateMapping } from "@/lib/api";
 import { columnLetter, toLabel } from "@/lib/labels";
 import { Notice } from "./Notice";
-
-const SPECIAL_FIELDS: TargetField[] = ["combined", "other", "ignored"];
-const SAMPLE_COUNT = 3;
+import { SAMPLE_COUNT, SPECIAL_FIELDS } from "./import.constants";
 
 function sampleValues(sheet: SheetResponse, columnIndex: number): string[] {
   const samples: string[] = [];

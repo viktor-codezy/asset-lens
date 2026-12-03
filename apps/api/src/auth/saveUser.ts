@@ -1,9 +1,7 @@
 import { hash } from "@node-rs/argon2";
 import { isEmail } from "class-validator";
 import type { DataSource } from "typeorm";
-
-const MIN_PASSWORD_LENGTH = 12;
-const MAX_PASSWORD_LENGTH = 200;
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "./auth.constants";
 
 /** Creates an account, or changes its password if it already exists. */
 export async function saveUser(dataSource: DataSource, rawEmail: string, password: string): Promise<void> {

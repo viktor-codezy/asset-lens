@@ -1,25 +1,9 @@
-import type { RawSheet } from "./readSpreadsheet";
 import { cleanText } from "./text";
 import { matchHeader } from "./columns";
 import { findCapacities, findCpu, findScreenSize, looksLikeSerial } from "./values";
-
-export interface LocatedTable {
-  name: string;
-  firstRowIndex: number;
-  isTransposed: boolean;
-  headerRowIndex: number | null;
-  headers: (string | null)[];
-  rawCells: string[][];
-}
-
-const CERTAIN_HEADER_SCORE = 0.8;
-
-interface HeaderScore {
-  matchedCells: number;
-  matchedFields: number;
-  filledCells: number;
-  looksLikeData: boolean;
-}
+import type { HeaderScore, LocatedTable } from "./table.interfaces";
+import type { RawSheet } from "./spreadsheet.interfaces";
+import { CERTAIN_HEADER_SCORE } from "./table.constants";
 
 function scoreHeaderRow(row: string[]): HeaderScore {
   const filled = row.map(cleanText).filter(Boolean);

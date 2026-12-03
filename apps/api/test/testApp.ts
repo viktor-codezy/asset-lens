@@ -7,9 +7,9 @@ import request from "supertest";
 import type { App } from "supertest/types";
 import type { ImportResponse } from "@asset-lens/contracts";
 import { AuthService } from "../src/auth/auth.service";
-import { SESSION_COOKIE } from "../src/auth/authSettings";
 import { AppModule } from "../src/app.module";
 import { configureApp } from "../src/configureApp";
+import { SESSION_COOKIE } from "../src/auth/auth.constants";
 
 export async function createTestApp(): Promise<INestApplication<App>> {
   const testingModule = await Test.createTestingModule({ imports: [AppModule] }).compile();
