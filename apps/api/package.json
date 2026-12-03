@@ -18,7 +18,7 @@
     "user:create": "pnpm build && node dist/auth/createUser.js"
   },
   "devDependencies": {
-    "@nestjs/testing": "^11.2.12",
+    "@nestjs/testing": "^12.6.3",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
