@@ -1,0 +1,12 @@
+node_modules
+dist
+.next
+.turbo
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.DS_Store
+playwright-report
+test-results
+/sample_assets_2 (1).csv

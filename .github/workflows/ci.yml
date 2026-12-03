@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - &pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: pnpm }
+      - &install
+        run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+
+  unit-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps: [*checkout, *pnpm, *node, *install, { run: pnpm test }]
+
+  integration-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres: &postgres
+        image: postgres:18-alpine
+        env: { POSTGRES_USER: asset_lens, POSTGRES_PASSWORD: asset_lens_local, POSTGRES_DB: asset_lens }
+        ports: ["5433:5432"]
+        options: --health-cmd "pg_isready -U asset_lens" --health-interval 3s --health-timeout 3s --health-retries 20
+    steps: [*checkout, *pnpm, *node, *install, { run: pnpm test:integration }]
+
+  migration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres: *postgres
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - run: pnpm turbo run build --filter=@asset-lens/api
+      - run: pnpm --filter @asset-lens/api migration:run
+      - name: Undo every migration
+        run: for _ in apps/api/src/database/migrations/*.ts; do pnpm --filter @asset-lens/api migration:revert; done
+      - run: pnpm --filter @asset-lens/api migration:run
+      - name: Fail if entities and migrations differ
+        run: pnpm --filter @asset-lens/api migration:check
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps: [*checkout, *pnpm, *node, *install, { run: pnpm build }]
+
+  docker-e2e:
+    needs: [quality, unit-test, integration-test, migration, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - run: pnpm --filter @asset-lens/web exec playwright install --with-deps chromium
+      - run: docker compose up --build --wait --detach
+      - run: pnpm --filter @asset-lens/web test:e2e
+      - if: failure()
+        run: docker compose logs --no-color > docker.log
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-failure
+          path: |
+            docker.log
+            apps/web/playwright-report
+            apps/web/test-results

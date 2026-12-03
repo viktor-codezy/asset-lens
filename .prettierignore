@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+**/dist
+**/.next
+**/.turbo
+next-env.d.ts
+playwright-report
+test-results
+*.csv
