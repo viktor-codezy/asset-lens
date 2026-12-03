@@ -34,7 +34,7 @@
   "dependencies": {
     "@asset-lens/contracts": "workspace:*",
     "@asset-lens/extraction-engine": "workspace:*",
-    "@nestjs/common": "^11.2.12",
+    "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^11.2.12",
     "@nestjs/jwt": "^11.0.2",
     "@nestjs/platform-express": "^11.2.12",
