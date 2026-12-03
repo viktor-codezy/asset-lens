@@ -16,9 +16,9 @@ const asset = makeAsset({
   ],
 });
 
-function open({ canEdit = true, sheet = makeSheet(), shown = asset } = {}) {
+function open({ importId = "import-1" as string | null, sheet = makeSheet(), shown = asset } = {}) {
   const onClose = vi.fn();
-  renderApp(<AssetDrawer row={{ key: "0-1", asset: shown, sheet }} canEdit={canEdit} onClose={onClose} />);
+  renderApp(<AssetDrawer row={{ key: "0-1", asset: shown, sheet }} importId={importId} onClose={onClose} />);
   return { onClose };
 }
 async function edit(label: string, value: string) {
@@ -48,6 +48,13 @@ describe("AssetDrawer", () => {
     expect(cell.className).toContain("text-white");
     await userEvent.unhover(screen.getByText("16 GB"));
     expect(cell.className).not.toContain("text-white");
+  });
+
+  it("links to the details page", () => {
+    open();
+    expect(screen.getByRole("link", { name: "Open details page" }).getAttribute("href")).toBe(
+      "/imports/import-1/assets/asset-1",
+    );
   });
 
   it("says where the data was in the file", () => {
@@ -115,8 +122,9 @@ describe("AssetDrawer", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("hides editing when the result is not saved", () => {
-    open({ canEdit: false });
+  it("hides editing and the details page when the result is not saved", () => {
+    open({ importId: null });
     expect(screen.queryByRole("button", { name: "Edit values" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Open details page" })).toBeNull();
   });
 });
