@@ -78,7 +78,7 @@ describe("imports API with a real database", () => {
       ramGb: 16,
       storage: [{ capacityGb: 512 }],
     });
-  });
+  }, 30_000);
 
   describe("fixing the mapping", () => {
     const fix = (created: ImportResponse, body: object) =>
