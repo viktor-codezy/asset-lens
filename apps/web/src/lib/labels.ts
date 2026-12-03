@@ -1,3 +1,4 @@
+import type { AssetResponse } from "@asset-lens/contracts";
 import type { AssetType, CoreField, TargetField } from "@asset-lens/contracts";
 import { SPECIAL_LABELS } from "./label.constants";
 
@@ -18,4 +19,9 @@ export function columnLetter(columnIndex: number): string {
 
 export function countOf(count: number, singular: string, plural = `${singular}s`): string {
   return `${count.toLocaleString("en")} ${count === 1 ? singular : plural}`;
+}
+
+/** For example "Laptop, Dell". */
+export function assetSummary(asset: AssetResponse): string {
+  return [toLabel(asset.assetType), asset.manufacturer].filter(Boolean).join(", ");
 }

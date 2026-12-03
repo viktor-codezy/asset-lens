@@ -3,14 +3,13 @@
 import { importToCsv, type ImportResponse } from "@asset-lens/contracts";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { countByFilter, matchesFilter, matchesSearch } from "@/lib/assetFilters";
+import { countByFilter, matchesFilter, matchesSearch, toAssetRows } from "@/lib/assetFilters";
 import { countOf } from "@/lib/labels";
 import { AssetDrawer } from "./AssetDrawer";
 import { AssetTable } from "./AssetTable";
 import { MappingEditor } from "./MappingEditor";
 import { Notice } from "./Notice";
 import type { AssetFilter } from "@/lib/assetFilter.interfaces";
-import type { AssetRow } from "./import.interfaces";
 import { FILTERS } from "./import.constants";
 
 function download(fileName: string, content: string, type: string): void {
@@ -29,13 +28,7 @@ export function ImportReview({ result }: { result: ImportResponse }) {
   const [openRowKey, setOpenRowKey] = useState<string | null>(null);
   const [isMappingOpen, setIsMappingOpen] = useState(false);
 
-  const rows = useMemo<AssetRow[]>(
-    () =>
-      result.sheets.flatMap((sheet) =>
-        sheet.assets.map((asset) => ({ key: `${sheet.position}-${asset.sourceRowIndex}`, asset, sheet })),
-      ),
-    [result],
-  );
+  const rows = useMemo(() => toAssetRows(result), [result]);
   const counts = useMemo(() => countByFilter(result), [result]);
   const visibleRows = useMemo(
     () =>
@@ -191,7 +184,7 @@ export function ImportReview({ result }: { result: ImportResponse }) {
         </details>
       )}
       {openRow && (
-        <AssetDrawer key={openRow.key} row={openRow} canEdit={result.id !== null} onClose={() => setOpenRowKey(null)} />
+        <AssetDrawer key={openRow.key} row={openRow} importId={result.id} onClose={() => setOpenRowKey(null)} />
       )}
     </div>
   );

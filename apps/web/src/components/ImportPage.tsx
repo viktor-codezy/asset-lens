@@ -1,8 +1,7 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { getImport } from "@/lib/api";
+import { useImport } from "@/lib/useImport";
 import { ImportReview } from "./ImportReview";
 import { Notice } from "./Notice";
 import { useUnsavedImport } from "./Providers";
@@ -10,12 +9,7 @@ import { useUnsavedImport } from "./Providers";
 export function ImportPage({ importId }: { importId: string }) {
   const { unsavedImport } = useUnsavedImport();
   const isUnsaved = importId === "unsaved";
-  const { data, error } = useQuery({
-    queryKey: ["import", importId],
-    queryFn: () => getImport(importId),
-    enabled: !isUnsaved,
-    staleTime: Infinity,
-  });
+  const { data, error } = useImport(importId, !isUnsaved);
   const result = isUnsaved ? unsavedImport : data;
 
   if (result) return <ImportReview result={result} />;

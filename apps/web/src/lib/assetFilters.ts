@@ -1,4 +1,5 @@
 import { formatStorage, type AssetResponse, type CoreField, type ImportResponse } from "@asset-lens/contracts";
+import type { AssetRow } from "@/components/import.interfaces";
 import type { AssetFilter } from "./assetFilter.interfaces";
 
 export function matchesFilter(asset: AssetResponse, filter: AssetFilter): boolean {
@@ -56,4 +57,10 @@ export function displayValue(asset: AssetResponse, field: CoreField): string | n
     case "screen_size":
       return asset.screenSizeInches === null ? null : `${asset.screenSizeInches}″`;
   }
+}
+
+export function toAssetRows(result: ImportResponse): AssetRow[] {
+  return result.sheets.flatMap((sheet) =>
+    sheet.assets.map((asset) => ({ key: `${sheet.position}-${asset.sourceRowIndex}`, asset, sheet })),
+  );
 }

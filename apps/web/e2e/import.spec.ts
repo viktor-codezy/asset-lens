@@ -24,6 +24,14 @@ test("upload, filter, inspect, edit and download", async ({ page }) => {
   await drawer.getByLabel("RAM in GB").fill("512");
   await drawer.getByRole("button", { name: "Save values" }).click();
   await expect(drawer.getByText("Edited by you")).toBeVisible();
+
+  await drawer.getByRole("link", { name: "Open details page" }).click();
+  await expect(page).toHaveURL(/\/imports\/[^/]+\/assets\/[^/]+$/);
+  await expect(page.getByRole("heading", { level: 1, name: "PowerEdge R740" })).toBeVisible();
+  await expect(page.getByText("512 GB", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Back to sample_assets_1_recreated.xlsx" }).click();
+  await page.getByRole("button", { name: "PowerEdge R740" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
 
   const downloading = page.waitForEvent("download");

@@ -6,3 +6,10 @@ export interface AssetTableProps {
   openRowKey: string | null;
   onOpen: (rowKey: string) => void;
 }
+
+export interface AssetDrawerProps {
+  row: AssetRow;
+  /** null when the import is not saved: it then has no details page and cannot be edited. */
+  importId: string | null;
+  onClose: () => void;
+}
