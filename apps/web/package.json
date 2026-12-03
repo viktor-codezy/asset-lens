@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test --project=app",
+    "test:visual": "sh e2e/runVisualTests.sh"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

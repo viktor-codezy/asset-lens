@@ -84,13 +84,16 @@ TypeORM compares `CHECK` rules by name only. If you change a rule, rename it too
 
 ## Tests
 
-| Command                                  | What it checks                      | Needs                  |
-| ---------------------------------------- | ----------------------------------- | ---------------------- |
-| `pnpm test`                              | Engine, API and web unit tests      | Nothing                |
-| `pnpm test:integration`                  | API and migrations on real Postgres | Postgres from Compose  |
-| `pnpm --filter @asset-lens/web test:e2e` | Main user journeys in a browser     | The full Compose stack |
+| Command                                     | What it checks                       | Needs                  |
+| ------------------------------------------- | ------------------------------------ | ---------------------- |
+| `pnpm test`                                 | Engine, API and web unit tests       | Nothing                |
+| `pnpm test:integration`                     | API and migrations on real Postgres  | Postgres from Compose  |
+| `pnpm --filter @asset-lens/web test:e2e`    | Main user journeys in a browser      | The full Compose stack |
+| `pnpm --filter @asset-lens/web test:visual` | Screenshots of the five main screens | The full Compose stack |
 
 Before the first browser test, run `pnpm --filter @asset-lens/web exec playwright install chromium`.
+
+To accept a new look, add `--update-snapshots` to the screenshot command. CI has two files: `backend.yml` and `frontend.yml`.
 
 Integration tests use a separate database, `asset_lens_test`, which is recreated each time.
 
