@@ -1,0 +1,9 @@
+export const MAX_ROWS = 20_000;
+
+export const MAX_COLUMNS = 200;
+
+export const MAX_UNCOMPRESSED_BYTES = 150 * 1024 * 1024;
+
+export const CENTRAL_DIRECTORY_SIGNATURE = 0x02014b50;
+
+export const END_OF_CENTRAL_DIRECTORY_SIGNATURE = 0x06054b50;

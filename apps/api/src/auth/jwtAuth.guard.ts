@@ -1,4 +1,3 @@
-import type { SignedInUser } from "@asset-lens/contracts";
 import {
   CanActivate,
   createParamDecorator,
@@ -8,15 +7,9 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import type { Request } from "express";
-import { SESSION_COOKIE } from "./authSettings";
 import { AuthService } from "./auth.service";
-
-const PUBLIC_ROUTE = "publicRoute";
-
-export interface AuthenticatedRequest extends Request {
-  user: SignedInUser;
-}
+import { PUBLIC_ROUTE, SESSION_COOKIE } from "./auth.constants";
+import type { AuthenticatedRequest } from "./auth.interfaces";
 
 /** Every route needs a sign-in unless it is marked with this. */
 export const Public = () => SetMetadata(PUBLIC_ROUTE, true);

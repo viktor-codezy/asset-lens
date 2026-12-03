@@ -1,6 +1,6 @@
 import { IMPORT_STATUSES, type ImportStatus } from "@asset-lens/contracts";
 import { Check, Column, CreateDateColumn, Entity, Index, PrimaryColumn, UpdateDateColumn } from "typeorm";
-import { numberTransformer, oneOf } from "../../database/columnHelpers";
+import { numberTransformer, oneOf } from "../columnHelpers";
 
 @Entity({ name: "asset_import" })
 @Check("ck_asset_import_file_size", `"file_size_bytes" >= 0`)

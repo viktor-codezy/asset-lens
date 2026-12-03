@@ -1,16 +1,14 @@
 import type { ColumnMapping, ExtractedAsset, ExtractedTable, ImportSummary, SkippedRow } from "@asset-lens/contracts";
 import { Injectable } from "@nestjs/common";
 import { DataSource, In, type EntityManager, type ObjectLiteral, type EntityTarget, type DeepPartial } from "typeorm";
-import { AssetEntity } from "../assets/entities/asset.entity";
-import { AssetFieldEvidenceEntity } from "../assets/entities/assetFieldEvidence.entity";
-import { AssetStorageEntity } from "../assets/entities/assetStorage.entity";
-import { AssetImportEntity } from "./entities/assetImport.entity";
-import { ColumnMappingEntity } from "./entities/columnMapping.entity";
-import { ImportSheetEntity } from "./entities/importSheet.entity";
-import type { IdentifiedTable } from "./importMapper";
-
-/** Postgres allows 65,535 parameters per statement, so large inserts go in pieces. */
-const INSERT_CHUNK_SIZE = 1000;
+import { AssetEntity } from "../database/entities/asset.entity";
+import { AssetFieldEvidenceEntity } from "../database/entities/assetFieldEvidence.entity";
+import { AssetStorageEntity } from "../database/entities/assetStorage.entity";
+import { AssetImportEntity } from "../database/entities/assetImport.entity";
+import { ColumnMappingEntity } from "../database/entities/columnMapping.entity";
+import { ImportSheetEntity } from "../database/entities/importSheet.entity";
+import { INSERT_CHUNK_SIZE } from "./import.constants";
+import type { IdentifiedTable } from "./import.interfaces";
 
 async function insertInChunks<Entity extends ObjectLiteral>(
   manager: EntityManager,

@@ -1,16 +1,5 @@
 import type { AssetType, CoreField, TargetField } from "@asset-lens/contracts";
-
-const SPECIAL_LABELS: Record<string, string> = {
-  cpu: "CPU",
-  ram: "RAM",
-  nas: "Network storage",
-  mini_pc: "Mini PC",
-  all_in_one: "All-in-one",
-  combined: "Several values in one cell",
-  other: "Keep as extra info",
-  ignored: "Ignore this column",
-  unknown: "Not sure",
-};
+import { SPECIAL_LABELS } from "./label.constants";
 
 export function toLabel(key: AssetType | TargetField | CoreField | string): string {
   if (SPECIAL_LABELS[key]) return SPECIAL_LABELS[key];

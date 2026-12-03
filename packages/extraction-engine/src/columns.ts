@@ -10,259 +10,17 @@ import {
   findTypeWord,
   looksLikeSerial,
 } from "./values";
-
-export type LearnedMappings = ReadonlyMap<string, TargetField>;
-
-const HEADER_SYNONYMS: Partial<Record<TargetField, readonly string[]>> = {
-  asset_type: [
-    "type",
-    "device type",
-    "asset type",
-    "equipment type",
-    "category",
-    "device category",
-    "class",
-    "asset class",
-    "form factor",
-    "kind",
-    "loại",
-    "loại thiết bị",
-    "loại máy",
-    "typ",
-    "type appareil",
-  ],
-  manufacturer: [
-    "manufacturer",
-    "make",
-    "brand",
-    "vendor",
-    "mfr",
-    "mfg",
-    "maker",
-    "oem",
-    "hãng",
-    "hãng sản xuất",
-    "thương hiệu",
-    "hersteller",
-    "fabricant",
-  ],
-  model: [
-    "model",
-    "model name",
-    "model no",
-    "model number",
-    "product",
-    "product name",
-    "device model",
-    "mẫu",
-    "mẫu máy",
-    "dòng máy",
-    "modell",
-    "modele",
-    "modèle",
-  ],
-  serial_number: [
-    "serial",
-    "serial number",
-    "serial no",
-    "sn",
-    "s n",
-    "service tag",
-    "serial num",
-    "ser no",
-    "serialnumber",
-    "số seri",
-    "số serial",
-    "seriennummer",
-    "numero de serie",
-    "numéro de série",
-    "n de série",
-  ],
-  cpu: [
-    "cpu",
-    "processor",
-    "proc",
-    "chip",
-    "chipset",
-    "processor type",
-    "bộ xử lý",
-    "vi xử lý",
-    "prozessor",
-    "processeur",
-  ],
-  ram: [
-    "ram",
-    "memory",
-    "mem",
-    "ram gb",
-    "ram mb",
-    "memory gb",
-    "memory mb",
-    "ram size",
-    "installed ram",
-    "r a m",
-    "bộ nhớ",
-    "arbeitsspeicher",
-    "memoire",
-    "mémoire",
-  ],
-  storage: [
-    "storage",
-    "hdd",
-    "ssd",
-    "disk",
-    "hard drive",
-    "hard disk",
-    "hdd ssd",
-    "ssd hdd",
-    "drive",
-    "drives",
-    "storage gb",
-    "disk size",
-    "capacity",
-    "ổ cứng",
-    "dung lượng",
-    "festplatte",
-    "stockage",
-  ],
-  screen_size: [
-    "screen",
-    "screen size",
-    "display",
-    "display size",
-    "monitor size",
-    "lcd",
-    "inches",
-    "size in",
-    "màn hình",
-    "kích thước màn hình",
-    "bildschirm",
-    "ecran",
-  ],
-  asset_tag: [
-    "asset tag",
-    "asset id",
-    "asset no",
-    "asset number",
-    "tag",
-    "tag no",
-    "barcode",
-    "inventory no",
-    "inventory number",
-    "mã tài sản",
-    "id",
-  ],
-  assigned_to: [
-    "assigned to",
-    "user",
-    "owner",
-    "assigned user",
-    "employee",
-    "used by",
-    "custodian",
-    "staff",
-    "holder",
-    "who",
-    "who has it",
-    "người dùng",
-    "người sử dụng",
-    "benutzer",
-    "utilisateur",
-  ],
-  location: [
-    "location",
-    "site",
-    "office",
-    "room",
-    "building",
-    "city",
-    "branch",
-    "where",
-    "vị trí",
-    "địa điểm",
-    "chi nhánh",
-    "standort",
-  ],
-  department: [
-    "department",
-    "dept",
-    "cost centre",
-    "cost center",
-    "team",
-    "business unit",
-    "phòng ban",
-    "bộ phận",
-    "abteilung",
-  ],
-  purchase_date: [
-    "purchase date",
-    "purchased",
-    "date purchased",
-    "bought",
-    "acquired",
-    "date of purchase",
-    "ngày mua",
-    "kaufdatum",
-  ],
-  warranty: ["warranty", "warranty end", "warranty expiry", "bảo hành"],
-  operating_system: ["os", "operating system", "hệ điều hành"],
-  graphics: ["gpu", "graphics", "graphics card", "video card"],
-  hostname: ["hostname", "host name", "computer name", "device name", "pc name", "machine name", "tên máy"],
-  status: ["status", "state", "condition", "tình trạng", "trạng thái"],
-  notes: ["notes", "note", "comments", "comment", "remarks", "ghi chú"],
-  quantity: ["qty", "quantity", "count", "số lượng"],
-  combined: [
-    "description",
-    "item description",
-    "item",
-    "equipment",
-    "specs",
-    "spec",
-    "specification",
-    "specifications",
-    "details",
-    "configuration",
-    "config",
-    "hardware",
-    "device",
-    "asset",
-    "asset description",
-    "device description",
-    "computer",
-    "mô tả",
-    "cấu hình",
-    "thiết bị",
-    "beschreibung",
-  ],
-};
-
-/** Short words that must not match inside longer headers: "ID" is not "Asset ID of owner". */
-const EXACT_ONLY = new Set([
-  "id",
-  "type",
-  "tag",
-  "item",
-  "asset",
-  "device",
-  "computer",
-  "state",
-  "class",
-  "count",
-  "who",
-  "where",
-  "chip",
-  "kind",
-  "user",
-  "room",
-  "product",
-  "sn",
-  "os",
-  "drive",
-  "size in",
-  "capacity",
-  "team",
-  "typ",
-]);
+import type { HeaderMatch, LearnedMappings, ValueScores } from "./column.interfaces";
+import {
+  COMMON_DRIVE_SIZES,
+  COMMON_RAM_SIZES,
+  EXACT_ONLY,
+  HEADER_CACHE_LIMIT,
+  HEADER_SYNONYMS,
+  RECOGNISABLE,
+  SAMPLE_SIZE,
+  SINGLE_USE,
+} from "./column.constants";
 
 export function normalizeHeader(header: string): string {
   return header
@@ -272,13 +30,7 @@ export function normalizeHeader(header: string): string {
     .trim();
 }
 
-export interface HeaderMatch {
-  targetField: TargetField;
-  score: number;
-}
-
 const headerMatchCache = new Map<string, HeaderMatch | null>();
-const HEADER_CACHE_LIMIT = 5_000;
 
 export function matchHeader(header: string): HeaderMatch | null {
   const cached = headerMatchCache.get(header);
@@ -331,9 +83,6 @@ function exactField(normalized: string): TargetField | null {
   return entries().find(([, synonyms]) => synonyms.includes(normalized))?.[0] ?? null;
 }
 
-type ValueScores = Partial<Record<TargetField, number>>;
-const SAMPLE_SIZE = 60;
-
 /** Scores what a column contains, ignoring its name. */
 export function scoreValues(columnValues: string[]): ValueScores {
   const values = columnValues.map(cleanText).filter(Boolean).slice(0, SAMPLE_SIZE);
@@ -385,31 +134,6 @@ export function scoreValues(columnValues: string[]): ValueScores {
     purchase_date: share((value) => /^\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}$/.test(value)),
   };
 }
-
-/** Fields whose values are easy to recognise. Ties go to the first: "256GB" fits both storage and RAM.
- * Only these may overrule a header. */
-const RECOGNISABLE: readonly TargetField[] = [
-  "cpu",
-  "storage",
-  "ram",
-  "screen_size",
-  "combined",
-  "manufacturer",
-  "asset_type",
-  "serial_number",
-  "model",
-  "asset_tag",
-  "purchase_date",
-];
-const SINGLE_USE: readonly TargetField[] = [
-  "serial_number",
-  "asset_type",
-  "manufacturer",
-  "model",
-  "cpu",
-  "ram",
-  "screen_size",
-];
 
 export function mapColumns(
   headers: (string | null)[],
@@ -484,11 +208,6 @@ function mapColumn(
   if (numberField) return build(numberField, 0.55);
   return build(hasValues ? "other" : "ignored", 0.5);
 }
-
-const COMMON_RAM_SIZES = new Set([4, 8, 12, 16, 18, 24, 32, 36, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1024]);
-const COMMON_DRIVE_SIZES = new Set([
-  120, 128, 240, 250, 256, 480, 500, 512, 960, 1000, 1024, 1920, 2000, 2048, 4000, 4096,
-]);
 
 /** For files without headers or units, where a column is just "16, 8, 32". */
 function guessBareNumbers(values: string[]): TargetField | null {

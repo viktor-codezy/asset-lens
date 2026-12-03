@@ -1,10 +1,6 @@
 import { Logger } from "@nestjs/common";
 import { randomBytes } from "node:crypto";
-
-export const SESSION_COOKIE = "asset_lens_session";
-export const SESSION_SECONDS = 8 * 60 * 60;
-export const TOKEN_ISSUER = "asset-lens";
-const MIN_SECRET_LENGTH = 32;
+import { MIN_SECRET_LENGTH } from "./auth.constants";
 
 /** Without a configured secret, a random one is used. That is safe, but a restart signs everyone out. */
 export function readJwtSecret(): string {

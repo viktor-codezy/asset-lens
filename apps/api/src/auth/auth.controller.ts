@@ -3,10 +3,11 @@ import { Body, Controller, Get, HttpCode, Post, Res, UseGuards } from "@nestjs/c
 import { ApiTags } from "@nestjs/swagger";
 import type { Response } from "express";
 import { AuthService } from "./auth.service";
-import { SESSION_COOKIE, SESSION_SECONDS, sessionCookieOptions } from "./authSettings";
+import { sessionCookieOptions } from "./authSettings";
 import { LoginDto } from "./dto/login.dto";
 import { CurrentUser, Public } from "./jwtAuth.guard";
 import { LoginThrottlerGuard } from "./loginThrottler.guard";
+import { SESSION_COOKIE, SESSION_SECONDS } from "./auth.constants";
 
 @ApiTags("auth")
 @Controller("auth")

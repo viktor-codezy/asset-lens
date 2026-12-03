@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import { LoginForm } from "@/components/LoginForm";
 import { safeReturnPath } from "@/lib/returnPath";
+import type { LoginPageProps } from "./login.interfaces";
 
 export const metadata: Metadata = { title: "Sign in to Asset Lens" };
-
-interface LoginPageProps {
-  searchParams: Promise<{ next?: string | string[] }>;
-}
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const { next } = await searchParams;

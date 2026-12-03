@@ -3,11 +3,12 @@ import { APP_GUARD } from "@nestjs/core";
 import { JwtModule } from "@nestjs/jwt";
 import { ThrottlerModule } from "@nestjs/throttler";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { AppUserEntity } from "./appUser.entity";
+import { AppUserEntity } from "../database/entities/appUser.entity";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
-import { readJwtSecret, SESSION_SECONDS, TOKEN_ISSUER } from "./authSettings";
+import { readJwtSecret } from "./authSettings";
 import { JwtAuthGuard } from "./jwtAuth.guard";
+import { SESSION_SECONDS, TOKEN_ISSUER } from "./auth.constants";
 
 @Module({
   imports: [

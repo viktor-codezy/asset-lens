@@ -12,8 +12,7 @@ import { LearnedMappingsService } from "../mappings/learnedMappings.service";
 import type { UpdateMappingDto } from "./dto/updateMapping.dto";
 import { toImportResponse } from "./importMapper";
 import { ImportsRepository } from "./imports.repository";
-
-const HISTORY_LIMIT = 50;
+import { HISTORY_LIMIT } from "./import.constants";
 
 @Injectable()
 export class ImportsService {

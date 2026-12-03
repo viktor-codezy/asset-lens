@@ -2,8 +2,7 @@ import path from "node:path";
 import type { DataSourceOptions } from "typeorm";
 import { entities } from "./entities";
 import { SnakeNamingStrategy } from "./snakeNamingStrategy";
-
-const LOCAL_DATABASE_URL = "postgres://asset_lens:asset_lens_local@localhost:5433/asset_lens";
+import { LOCAL_DATABASE_URL } from "./database.constants";
 
 export function databaseOptions(
   url = process.env.DATABASE_URL ?? LOCAL_DATABASE_URL,

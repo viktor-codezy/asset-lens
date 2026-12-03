@@ -1,4 +1,3 @@
-import type { AssetType, StorageDrive } from "@asset-lens/contracts";
 import { cleanText } from "./text";
 import {
   findBrand,
@@ -9,25 +8,12 @@ import {
   findProductLine,
   findScreenSize,
   findTypeWord,
-  LABELLED_SERIAL_PATTERN,
   toDrive,
-  type Capacity,
-  type TextSpan,
 } from "./values";
-
-export interface ParsedDescription {
-  assetType: AssetType | null;
-  manufacturer: string | null;
-  model: string | null;
-  serialNumber: string | null;
-  cpu: string | null;
-  ramGb: number | null;
-  ramIsGuess: boolean;
-  storage: StorageDrive[];
-  screenSizeInches: number | null;
-  graphics: string | null;
-  operatingSystem: string | null;
-}
+import type { ParsedDescription } from "./description.interfaces";
+import type { Capacity, TextSpan } from "./value.interfaces";
+import { LABELLED_SERIAL_PATTERN } from "./value.constants";
+import { TRAILING_TYPE_WORDS } from "./description.constants";
 
 /** Reads every value it can out of text such as "HP EliteBook 840 G8 / i5 / 16GB / 256GB SSD / 14in". */
 export function parseDescription(rawText: string): ParsedDescription {
@@ -126,9 +112,6 @@ function splitCapacities(capacities: Capacity[]): { ram: Capacity | null; ramIsG
 function byPosition(left: Capacity, right: Capacity): number {
   return left.start - right.start;
 }
-
-const TRAILING_TYPE_WORDS =
-  /[\s,-]+(?:laptop|notebook|desktop(?: pc)?|workstation|server|monitor|keyboard|mouse|nas|tablet|printer|pc|computer)s?$/i;
 
 /** Removes the brand, device words and leftover separators from a model name. */
 export function cleanModel(text: string, hasOtherSignals = true): string | null {

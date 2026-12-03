@@ -5,5 +5,8 @@ import { DatabaseModule } from "./database/database.module";
 import { HealthController } from "./health/health.controller";
 import { ImportsModule } from "./imports/imports.module";
 
-@Module({ imports: [DatabaseModule, AuthModule, ImportsModule, AssetsModule], controllers: [HealthController] })
+@Module({
+  imports: [DatabaseModule, AuthModule, ImportsModule, AssetsModule],
+  controllers: [HealthController],
+})
 export class AppModule {}

@@ -1,129 +1,23 @@
 import type { AssetType, DriveType, StorageDrive } from "@asset-lens/contracts";
 import { cleanText, parseNumber } from "./text";
-
-export interface TextSpan {
-  start: number;
-  end: number;
-}
-export interface FoundValue<Value> extends TextSpan {
-  value: Value;
-}
-
-const BRANDS: readonly [name: string, pattern: RegExp][] = [
-  ["HPE", /\b(?:hpe|hewlett[ -]packard enterprise)\b/i],
-  ["HP", /\b(?:hp|hewlett[ -]packard)\b/i],
-  ["Dell", /\bdell(?: emc| inc\.?)?\b/i],
-  ["Lenovo", /\blenovo\b/i],
-  ["Apple", /\bapple\b/i],
-  ["Microsoft", /\b(?:microsoft|msft)\b/i],
-  ["ASUS", /\basus\b/i],
-  ["Acer", /\bacer\b/i],
-  ["Intel", /\bintel\b/i],
-  ["Samsung", /\bsamsung\b/i],
-  ["LG", /\blg\b/i],
-  ["MSI", /\bmsi\b/i],
-  ["Toshiba", /\b(?:toshiba|dynabook)\b/i],
-  ["Fujitsu", /\bfujitsu\b/i],
-  ["Panasonic", /\bpanasonic\b/i],
-  ["Huawei", /\bhuawei\b/i],
-  ["Razer", /\brazer\b/i],
-  ["Framework", /\bframework\b/i],
-  ["Gigabyte", /\bgigabyte\b/i],
-  ["Supermicro", /\bsuper ?micro\b/i],
-  ["Cisco", /\bcisco\b/i],
-  ["IBM", /\bibm\b/i],
-  ["Synology", /\bsynology\b/i],
-  ["QNAP", /\bqnap\b/i],
-  ["Logitech", /\blogitech\b/i],
-  ["BenQ", /\bbenq\b/i],
-  ["AOC", /\baoc\b/i],
-  ["ViewSonic", /\bviewsonic\b/i],
-  ["Philips", /\bphilips\b/i],
-  ["Canon", /\bcanon\b/i],
-  ["Epson", /\bepson\b/i],
-  ["Brother", /\bbrother\b/i],
-  ["Ubiquiti", /\b(?:ubiquiti|unifi)\b/i],
-  ["Netgear", /\bnetgear\b/i],
-  ["Google", /\bgoogle\b/i],
-];
-
-interface ProductLine {
-  pattern: RegExp;
-  manufacturer: string;
-  assetType: AssetType;
-}
-
-const PRODUCT_LINES: readonly ProductLine[] = [
-  { pattern: /\b(?:latitude|lat(?= ?\d{4})|xps|inspiron|vostro)\b/i, manufacturer: "Dell", assetType: "laptop" },
-  {
-    pattern: /\bprecision\b.*\btower\b|\bprecision ?(?:t\d|3[46]\d0|5[68]\d0|7[689]\d0)/i,
-    manufacturer: "Dell",
-    assetType: "workstation",
-  },
-  { pattern: /\bprecision\b/i, manufacturer: "Dell", assetType: "workstation" },
-  { pattern: /\boptiplex\b/i, manufacturer: "Dell", assetType: "desktop" },
-  { pattern: /\bpoweredge\b/i, manufacturer: "Dell", assetType: "server" },
-  {
-    pattern: /\b(?:elitebook|probook|zbook|pavilion|spectre|envy|omnibook)\b/i,
-    manufacturer: "HP",
-    assetType: "laptop",
-  },
-  { pattern: /\b(?:prodesk|elitedesk)\b/i, manufacturer: "HP", assetType: "desktop" },
-  { pattern: /\bz[1-8] ?(?:g\d|tower|sff)\b/i, manufacturer: "HP", assetType: "workstation" },
-  { pattern: /\bproliant\b/i, manufacturer: "HPE", assetType: "server" },
-  { pattern: /\b(?:thinkpad|ideapad|thinkbook|yoga)\b/i, manufacturer: "Lenovo", assetType: "laptop" },
-  { pattern: /\bthinkcentre\b/i, manufacturer: "Lenovo", assetType: "desktop" },
-  { pattern: /\bthinkstation\b/i, manufacturer: "Lenovo", assetType: "workstation" },
-  { pattern: /\bthinksystem\b/i, manufacturer: "Lenovo", assetType: "server" },
-  { pattern: /\bthinkvision\b/i, manufacturer: "Lenovo", assetType: "monitor" },
-  { pattern: /\bmac ?book\b/i, manufacturer: "Apple", assetType: "laptop" },
-  { pattern: /\bimac\b/i, manufacturer: "Apple", assetType: "all_in_one" },
-  { pattern: /\bmac ?mini\b/i, manufacturer: "Apple", assetType: "mini_pc" },
-  { pattern: /\bmac (?:studio|pro)\b/i, manufacturer: "Apple", assetType: "workstation" },
-  { pattern: /\bipad\b/i, manufacturer: "Apple", assetType: "tablet" },
-  { pattern: /\biphone\b/i, manufacturer: "Apple", assetType: "phone" },
-  { pattern: /\bsurface (?:laptop|book|pro)\b/i, manufacturer: "Microsoft", assetType: "laptop" },
-  { pattern: /\bsurface go\b/i, manufacturer: "Microsoft", assetType: "tablet" },
-  { pattern: /\bsurface studio\b/i, manufacturer: "Microsoft", assetType: "all_in_one" },
-  { pattern: /\b(?:expertbook|zenbook|vivobook)\b/i, manufacturer: "ASUS", assetType: "laptop" },
-  { pattern: /\b(?:travelmate|aspire|swift)\b/i, manufacturer: "Acer", assetType: "laptop" },
-  { pattern: /\bveriton\b/i, manufacturer: "Acer", assetType: "desktop" },
-  { pattern: /\bnuc\b/i, manufacturer: "Intel", assetType: "mini_pc" },
-  { pattern: /\b(?:lifebook)\b/i, manufacturer: "Fujitsu", assetType: "laptop" },
-  { pattern: /\bprimergy\b/i, manufacturer: "Fujitsu", assetType: "server" },
-  { pattern: /\btoughbook\b/i, manufacturer: "Panasonic", assetType: "laptop" },
-  { pattern: /\bultrasharp\b/i, manufacturer: "Dell", assetType: "monitor" },
-  { pattern: /\bcatalyst\b/i, manufacturer: "Cisco", assetType: "network" },
-  { pattern: /\braspberry pi\b/i, manufacturer: "Raspberry Pi", assetType: "mini_pc" },
-  { pattern: /\blaserjet\b/i, manufacturer: "HP", assetType: "printer" },
-];
-
-/** JavaScript's \b does not treat Vietnamese letters as letters, so "máy chủ" would never end at one. */
-function wholeWords(words: string): RegExp {
-  return new RegExp(`(?<![\\p{L}\\p{N}_])(?:${words})(?![\\p{L}\\p{N}_])`, "iu");
-}
-
-/** Accessories come first: "laptop dock" is a dock, not a laptop. */
-const TYPE_WORDS: readonly [AssetType, RegExp][] = [
-  [
-    "peripheral",
-    wholeWords(
-      "keyboards?|mouse|mice|docks?|docking(?: station)?s?|headsets?|webcams?|chargers?|adapters?|cables?|speakers?|usb hub|laptop (?:bag|stand)s?|ups|bàn phím|chuột|tai nghe",
-    ),
-  ],
-  ["monitor", wholeWords("monitors?|màn hình")],
-  ["printer", wholeWords("printers?|scanners?|máy in")],
-  ["network", wholeWords("switch(?:es)?|routers?|firewalls?|access points?")],
-  ["phone", wholeWords("phones?|smartphones?|điện thoại")],
-  ["nas", wholeWords("nas|storage (?:server|array)|san")],
-  ["all_in_one", wholeWords("all[- ]in[- ]ones?|aio")],
-  ["workstation", wholeWords("workstations?|máy trạm")],
-  ["server", wholeWords("servers?|máy chủ")],
-  ["laptop", wholeWords("laptops?|notebooks?|ultrabooks?|chromebooks?|2[- ]in[- ]1|máy tính xách tay|xách tay")],
-  ["mini_pc", wholeWords("mini[- ]?pcs?|thin clients?")],
-  ["tablet", wholeWords("tablets?")],
-  ["desktop", wholeWords("desktops?(?: pcs?)?|pcs?|máy tính để bàn|máy bàn|computers?")],
-];
+import type { Capacity, CapacityUnit, FoundValue, ParsedCapacity, ProductLine, TextSpan } from "./value.interfaces";
+import {
+  BRANDS,
+  CAPACITY_PATTERN,
+  CENTIMETRE_PATTERN,
+  CPU_PATTERN,
+  GRAPHICS_PATTERN,
+  MAX_DRIVE_GB,
+  MAX_RAM_GB,
+  OS_PATTERN,
+  PRODUCT_LINES,
+  RAM_HINT,
+  RAM_PREFIX,
+  SCREEN_PATTERN,
+  STORAGE_HINT,
+  STORAGE_PREFIX,
+  TYPE_WORDS,
+} from "./value.constants";
 
 function findSpan(text: string, pattern: RegExp): TextSpan | null {
   const match = pattern.exec(text);
@@ -158,21 +52,6 @@ export function findProductLine(text: string): ProductLine | null {
   return PRODUCT_LINES.find((line) => line.pattern.test(text)) ?? null;
 }
 
-const CPU_CORE = [
-  String.raw`core\s*ultra\s*[3579]?\s*\d{0,3}[a-z]{0,2}`,
-  String.raw`(?:core\s*)?i[3579](?:[-\s]?\d{4,5}[a-z]{0,3}\d?)?(?:\s*\(?\d{1,2}(?:th|st|nd|rd)\s*gen\)?)?`,
-  String.raw`xeon(?:\s*(?:platinum|gold|silver|bronze))?(?:\s*(?:[ewd]\d?)?[-\s]?\d{4,5}[a-z]{0,2}(?:\s*v\d)?)?`,
-  String.raw`ryzen(?:\s*(?:threadripper|ai))?(?:\s*(?:pro\s*)?[3579])?(?:\s*pro)?(?:\s*[a-z]?\d{4}[a-z]{0,2})?`,
-  String.raw`epyc(?:\s*\d{4}[a-z]?)?`,
-  String.raw`(?:celeron|pentium|athlon)(?:\s*(?:gold|silver))?(?:\s*[a-z]?\d{4}[a-z]?)?`,
-  String.raw`snapdragon(?:\s*x(?:\s*(?:elite|plus))?)?`,
-  String.raw`m[1-5](?:\s*(?:pro|max|ultra))?(?!\s*(?:nvme|ssd|2280))`,
-].join("|");
-const CPU_PATTERN = new RegExp(
-  String.raw`(?:\b(\d)\s*x\s*)?\b(?:(?:intel|amd|apple|qualcomm)(?:\s*\(r\))?\s*)?(?:${CPU_CORE})(?![\w])`,
-  "i",
-);
-
 export function findCpu(text: string): FoundValue<string> | null {
   const span = findSpan(text, CPU_PATTERN);
   if (!span) return null;
@@ -197,11 +76,6 @@ export function normalizeCpu(text: string): string {
     .replace(/\bm([1-5])\b/g, "M$1");
 }
 
-const GRAPHICS_PATTERN =
-  /\b(?:nvidia|geforce|rtx|gtx|quadro|radeon)\b[\w\s-]*?(?:\d{3,4}(?:\s*(?:ti|super|xt|ada))?)(?:\s*\d{1,2}\s*gb)?\b/i;
-const OS_PATTERN =
-  /\b(?:windows|win) ?(?:server ?\d{4}|\d{1,2}(?:\.\d)?)(?: ?(?:pro|home|enterprise))?\b|\b(?:ubuntu|macos|rhel|debian)(?: ?\d+(?:\.\d+)?)?\b/i;
-
 export function findGraphics(text: string): FoundValue<string> | null {
   const span = findSpan(text, GRAPHICS_PATTERN);
   return span ? { ...span, value: text.slice(span.start, span.end).trim() } : null;
@@ -211,10 +85,6 @@ export function findOperatingSystem(text: string): FoundValue<string> | null {
   const span = findSpan(text, OS_PATTERN);
   return span ? { ...span, value: text.slice(span.start, span.end) } : null;
 }
-
-const SCREEN_PATTERN =
-  /(?<![\w.])(\d{1,2}(?:[.,]\d{1,2})?)\s*-?\s*(?:"|''|”|″|inch(?:es)?\b|in\b(?!\s+(?:use|stock|storage))|inches\b)/i;
-const CENTIMETRE_PATTERN = /(?<![\w.])(\d{2}(?:[.,]\d{1,2})?)\s*cm\b/i;
 
 function isPlausibleScreen(inches: number): boolean {
   return inches >= 7 && inches <= 65;
@@ -239,22 +109,6 @@ export function parseScreenSize(text: string): number | null {
   const inches = parseNumber(bareNumber[1]);
   return isPlausibleScreen(inches) ? inches : null;
 }
-
-export interface Capacity extends TextSpan {
-  quantity: number;
-  capacityGb: number;
-  isTerabytes: boolean;
-  hint: "ram" | "storage" | null;
-  driveType: DriveType;
-}
-
-const CAPACITY_PATTERN =
-  /(?<![\w.])(?:(\d{1,2})\s*[x×*]\s*)?(\d+(?:[.,]\d+)*)\s*(tb|gb|mb|gigabytes?|gigs?|terabytes?|g|t|go|mo|to(?=\s*(?:ssd|hdd|nvme|sas|$)))\b(?!\s*\/\s*s)/gi;
-const RAM_HINT = /^[\s\-:(]*(?:of\s+)?(?:lp)?(?:ddr\d?\w*|ram|memory|mem|unified|ecc)\b/i;
-const STORAGE_HINT =
-  /^[\s\-:(]*(?:m\.?2\s+)?(?:(?:pcie|sata|sas|nvme)\s+)*(?:ssd|hdd|nvme|sas|sata|emmc|disk|drive|hard|storage|rom)\w*/i;
-const RAM_PREFIX = /(?:\bram|\bmemory|\bmem|\bddr\d\w*)[\s:=-]*$/i;
-const STORAGE_PREFIX = /(?:\bssd|\bhdd|\bnvme|\bdisk|\bstorage|\bdrive)[\s:=-]*$/i;
 
 /** "Go", "Mo" and "To" are French for GB, MB and TB. */
 export function findCapacities(text: string): Capacity[] {
@@ -300,8 +154,6 @@ function detectDriveType(text: string): DriveType {
   return "unknown";
 }
 
-export type CapacityUnit = "MB" | "GB" | "TB";
-
 export function unitFromHeader(header: string | null): CapacityUnit | null {
   const match = /\b(mb|gb|tb)\b/i.exec(header ?? "");
   return match?.[1] ? (match[1].toUpperCase() as CapacityUnit) : null;
@@ -310,12 +162,6 @@ export function unitFromHeader(header: string | null): CapacityUnit | null {
 function toGigabytes(value: number, unit: CapacityUnit): number {
   if (unit === "MB") return Math.round((value / 1024) * 100) / 100;
   return unit === "TB" ? value * 1000 : value;
-}
-
-export interface ParsedCapacity<Value> {
-  value: Value;
-  /** True when the unit was missing from both the cell and the header. */
-  unitWasGuessed: boolean;
 }
 
 export function parseRam(text: string, headerUnit: CapacityUnit | null = null): ParsedCapacity<number> | null {
@@ -335,10 +181,6 @@ export function parseRam(text: string, headerUnit: CapacityUnit | null = null): 
   const unit = headerUnit ?? (amount >= 1024 ? "MB" : "GB");
   return boundedRam(toGigabytes(amount, unit), headerUnit === null);
 }
-
-/** Numbers outside these limits are typing mistakes or belong to another column. */
-const MAX_RAM_GB = 100_000;
-const MAX_DRIVE_GB = 1_000_000;
 
 function boundedRam(value: number, unitWasGuessed: boolean): ParsedCapacity<number> | null {
   return value > 0 && value <= MAX_RAM_GB ? { value, unitWasGuessed } : null;
@@ -384,9 +226,6 @@ export function parseSerial(text: string): string | null {
   const cleaned = cleanText(text).replace(/^(?:s\/?n|serial(?: (?:no|number))?)[.:#\s]+/i, "");
   return cleaned === "" ? null : cleaned;
 }
-
-export const LABELLED_SERIAL_PATTERN =
-  /\b(?:s\/n|sn|serial(?: (?:no\.?|number))?|service tag)[:#\s]+([a-z0-9][a-z0-9-]{4,})/i;
 
 export function looksLikeSerial(text: string): boolean {
   return /^(?=.*\d)(?=.*[a-z])[a-z0-9-]{6,20}$/i.test(text) && !findCpu(text) && findCapacities(text).length === 0;
