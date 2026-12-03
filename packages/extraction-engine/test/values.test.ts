@@ -19,6 +19,7 @@ describe("parseRam", () => {
     ["16 G", 16],
     ["16,384 MB", 16],
   ])("reads %s as %d GB", (text, expected) => expect(parseRam(text)?.value).toBe(expected));
+  it('does not read "to" as a unit in a sentence', () => expect(parseRam("8 to 16GB")?.value).toBe(16));
   it("uses the unit in the header", () => expect(parseRam("8192", "MB")).toEqual({ value: 8, unitWasGuessed: false }));
   it("returns null for text", () => expect(parseRam("lots")).toBeNull());
   it("returns null for zero", () => expect(parseRam("0")).toBeNull());

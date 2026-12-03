@@ -1,9 +1,11 @@
+import { readdirSync } from "node:fs";
+import path from "node:path";
 import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import type { App } from "supertest/types";
 import { DataSource } from "typeorm";
 import type { ApiErrorResponse, ImportResponse } from "@asset-lens/contracts";
-import { createTestApp, readFixture, signedInCookie, upload } from "./testApp";
+import { createTestApp, FIXTURES, readFixture, signedInCookie, upload } from "./testApp";
 
 const UNKNOWN_ID = "00000000-0000-7000-8000-000000000000";
 const widgetCsv = "Model,Serial,Widget\nLatitude 5420,7HKQ2M3,Zed\nXPS 15,3XQ9PK3,Why\n";
@@ -29,6 +31,12 @@ describe("imports API with a real database", () => {
       ramGb: 256,
       storage: [{ driveQuantity: 4, capacityGb: 1920, driveType: "ssd", raidLevel: "RAID 5" }],
     });
+    const { body } = await http().get(`/imports/${created.id}`).expect(200);
+    expect(body).toEqual(created);
+  });
+
+  it.each(readdirSync(path.join(FIXTURES, "unseen")))("saves and reads back unseen/%s", async (fileName) => {
+    const created = await upload(app, fileName, readFixture(`unseen/${fileName}`));
     const { body } = await http().get(`/imports/${created.id}`).expect(200);
     expect(body).toEqual(created);
   });

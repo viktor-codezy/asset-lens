@@ -59,6 +59,7 @@ const HEADER_SYNONYMS: Partial<Record<TargetField, readonly string[]>> = {
     "dòng máy",
     "modell",
     "modele",
+    "modèle",
   ],
   serial_number: [
     "serial",
@@ -74,6 +75,8 @@ const HEADER_SYNONYMS: Partial<Record<TargetField, readonly string[]>> = {
     "số serial",
     "seriennummer",
     "numero de serie",
+    "numéro de série",
+    "n de série",
   ],
   cpu: [
     "cpu",
@@ -101,6 +104,7 @@ const HEADER_SYNONYMS: Partial<Record<TargetField, readonly string[]>> = {
     "bộ nhớ",
     "arbeitsspeicher",
     "memoire",
+    "mémoire",
   ],
   storage: [
     "storage",
@@ -450,6 +454,9 @@ function mapColumn(
   if (headerMatch) {
     const { targetField, score } = headerMatch;
     if (!hasValues) return build(targetField, score * 0.9);
+    // "Tên máy" and "Device name" may mean the network name or the model. Product names settle it.
+    if (targetField === "hostname" && Math.max(scores.combined ?? 0, scores.model ?? 0) >= 0.7)
+      return build("model", 0.75);
     const agreement = scores[targetField];
     // Free text ("Notes", "Location") has no shape to check, so the header alone decides.
     // A weak match such as "Stuff" for "Staff" gives way to values that are clearly something else.
