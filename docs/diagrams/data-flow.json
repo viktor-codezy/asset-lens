@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "What happens to an uploaded file",
+    "locale": "en",
+    "feedback_links": false,
+    "output": "docs/diagrams/data-flow.html",
+    "quality_profile": "standard",
+    "viewBox": [1070, 580],
+    "legend": {
+      "entries": {
+        "emphasis": {
+          "label": "main path"
+        },
+        "dashed": {
+          "label": "saved choices"
+        },
+        "database": {
+          "label": "database"
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "label": "Browser"
+    },
+    {
+      "label": "API"
+    },
+    {
+      "label": "Engine: read"
+    },
+    {
+      "label": "Engine: extract"
+    },
+    {
+      "label": "Postgres"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "upload",
+      "type": "frontend",
+      "label": "Upload area",
+      "sublabel": "pick or drop a file",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "review",
+      "type": "frontend",
+      "label": "Review page",
+      "sublabel": "filter, edit, export",
+      "stage": 0,
+      "row": 2
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "Sign-in check",
+      "sublabel": "session cookie",
+      "stage": 1,
+      "row": 0
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "Build response",
+      "sublabel": "adds warnings",
+      "stage": 1,
+      "row": 2
+    },
+    {
+      "id": "read",
+      "type": "backend",
+      "label": "Read file",
+      "sublabel": "in memory only",
+      "stage": 2,
+      "row": 0
+    },
+    {
+      "id": "tables",
+      "type": "backend",
+      "label": "Find tables",
+      "sublabel": "headers, sideways",
+      "stage": 2,
+      "row": 1
+    },
+    {
+      "id": "columns",
+      "type": "backend",
+      "label": "Map columns",
+      "sublabel": "names and values",
+      "stage": 3,
+      "row": 1
+    },
+    {
+      "id": "rows",
+      "type": "backend",
+      "label": "Extract rows",
+      "sublabel": "value + reason",
+      "stage": 3,
+      "row": 2
+    },
+    {
+      "id": "learned",
+      "type": "database",
+      "label": "learned_mapping",
+      "sublabel": "remembered choices",
+      "stage": 4,
+      "row": 1
+    },
+    {
+      "id": "results",
+      "type": "database",
+      "label": "Import tables",
+      "sublabel": "one transaction",
+      "stage": 4,
+      "row": 2
+    }
+  ],
+  "flows": [
+    {
+      "id": "upload-guard",
+      "from": "upload",
+      "to": "guard",
+      "label": "file, 10 MB max",
+      "variant": "emphasis"
+    },
+    {
+      "id": "guard-read",
+      "from": "guard",
+      "to": "read",
+      "label": "file bytes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "read-tables",
+      "from": "read",
+      "to": "tables",
+      "label": "cells",
+      "variant": "emphasis",
+      "labelAt": [530, 210]
+    },
+    {
+      "id": "tables-columns",
+      "from": "tables",
+      "to": "columns",
+      "label": "tables",
+      "variant": "emphasis"
+    },
+    {
+      "id": "learned-columns",
+      "from": "learned",
+      "to": "columns",
+      "label": "past choices",
+      "variant": "dashed"
+    },
+    {
+      "id": "columns-rows",
+      "from": "columns",
+      "to": "rows",
+      "label": "meanings",
+      "variant": "emphasis",
+      "labelAt": [745, 324]
+    },
+    {
+      "id": "rows-results",
+      "from": "rows",
+      "to": "results",
+      "label": "assets",
+      "variant": "emphasis"
+    },
+    {
+      "id": "results-service",
+      "from": "results",
+      "to": "service",
+      "label": "saved import",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [
+        [960, 450],
+        [315, 450]
+      ],
+      "labelAt": [640, 438]
+    },
+    {
+      "id": "service-review",
+      "from": "service",
+      "to": "review",
+      "label": "JSON result",
+      "variant": "emphasis"
+    }
+  ]
+}

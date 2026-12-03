@@ -49,6 +49,8 @@ If a column is wrong, **Fix columns** reads the sheet again. The app can remembe
 | `packages/contracts`         | Types and formatting shared by both apps                        |
 | `fixtures`                   | Sample files used by the tests                                  |
 
+More detail, with diagrams: [data structure](docs/data-structure.md) and [data flow](docs/data-flow.md).
+
 ## Decisions
 
 - **Rules instead of an LLM in the app.** Results are fast, free, repeatable and cannot be invented. Company data stays on your own servers. The cost: very unusual wording may need the Fix columns screen. An LLM could later suggest meanings for low-confidence columns only.
