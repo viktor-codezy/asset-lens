@@ -94,27 +94,35 @@ const PRODUCT_LINES: readonly ProductLine[] = [
   { pattern: /\btoughbook\b/i, manufacturer: "Panasonic", assetType: "laptop" },
   { pattern: /\bultrasharp\b/i, manufacturer: "Dell", assetType: "monitor" },
   { pattern: /\bcatalyst\b/i, manufacturer: "Cisco", assetType: "network" },
+  { pattern: /\braspberry pi\b/i, manufacturer: "Raspberry Pi", assetType: "mini_pc" },
   { pattern: /\blaserjet\b/i, manufacturer: "HP", assetType: "printer" },
 ];
+
+/** JavaScript's \b does not treat Vietnamese letters as letters, so "máy chủ" would never end at one. */
+function wholeWords(words: string): RegExp {
+  return new RegExp(`(?<![\\p{L}\\p{N}_])(?:${words})(?![\\p{L}\\p{N}_])`, "iu");
+}
 
 /** Accessories come first: "laptop dock" is a dock, not a laptop. */
 const TYPE_WORDS: readonly [AssetType, RegExp][] = [
   [
     "peripheral",
-    /\b(?:keyboards?|mouse|mice|docks?|docking(?: station)?s?|headsets?|webcams?|chargers?|adapters?|cables?|speakers?|usb hub|laptop (?:bag|stand)s?|ups|bàn phím|chuột|tai nghe)\b/i,
+    wholeWords(
+      "keyboards?|mouse|mice|docks?|docking(?: station)?s?|headsets?|webcams?|chargers?|adapters?|cables?|speakers?|usb hub|laptop (?:bag|stand)s?|ups|bàn phím|chuột|tai nghe",
+    ),
   ],
-  ["monitor", /\b(?:monitors?|màn hình)\b/i],
-  ["printer", /\b(?:printers?|scanners?|máy in)\b/i],
-  ["network", /\b(?:switch(?:es)?|routers?|firewalls?|access points?)\b/i],
-  ["phone", /\b(?:phones?|smartphones?|điện thoại)\b/i],
-  ["nas", /\b(?:nas|storage (?:server|array)|san)\b/i],
-  ["all_in_one", /\b(?:all[- ]in[- ]ones?|aio)\b/i],
-  ["workstation", /\bworkstations?\b/i],
-  ["server", /\b(?:servers?|máy chủ)\b/i],
-  ["laptop", /\b(?:laptops?|notebooks?|ultrabooks?|chromebooks?|2[- ]in[- ]1|máy tính xách tay|xách tay)\b/i],
-  ["mini_pc", /\b(?:mini[- ]?pcs?|thin clients?)\b/i],
-  ["tablet", /\btablets?\b/i],
-  ["desktop", /\b(?:desktops?(?: pcs?)?|pcs?|máy tính để bàn|máy bàn|computers?)\b/i],
+  ["monitor", wholeWords("monitors?|màn hình")],
+  ["printer", wholeWords("printers?|scanners?|máy in")],
+  ["network", wholeWords("switch(?:es)?|routers?|firewalls?|access points?")],
+  ["phone", wholeWords("phones?|smartphones?|điện thoại")],
+  ["nas", wholeWords("nas|storage (?:server|array)|san")],
+  ["all_in_one", wholeWords("all[- ]in[- ]ones?|aio")],
+  ["workstation", wholeWords("workstations?|máy trạm")],
+  ["server", wholeWords("servers?|máy chủ")],
+  ["laptop", wholeWords("laptops?|notebooks?|ultrabooks?|chromebooks?|2[- ]in[- ]1|máy tính xách tay|xách tay")],
+  ["mini_pc", wholeWords("mini[- ]?pcs?|thin clients?")],
+  ["tablet", wholeWords("tablets?")],
+  ["desktop", wholeWords("desktops?(?: pcs?)?|pcs?|máy tính để bàn|máy bàn|computers?")],
 ];
 
 function findSpan(text: string, pattern: RegExp): TextSpan | null {
@@ -181,6 +189,7 @@ export function normalizeCpu(text: string): string {
     .trim();
   return value
     .replace(/\bI([3579])\b/g, "i$1")
+    .replace(/\b(i[3579])\s+(\d{4,5})/g, "$1-$2")
     .replace(
       /\b(xeon|core|ryzen|intel|apple|celeron|pentium)\b/gi,
       (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
@@ -240,19 +249,20 @@ export interface Capacity extends TextSpan {
 }
 
 const CAPACITY_PATTERN =
-  /(?<![\w.])(?:(\d{1,2})\s*[x×*]\s*)?(\d+(?:[.,]\d+)*)\s*(tb|gb|mb|gigabytes?|gigs?|terabytes?|g|t)\b(?!\s*\/\s*s)/gi;
+  /(?<![\w.])(?:(\d{1,2})\s*[x×*]\s*)?(\d+(?:[.,]\d+)*)\s*(tb|gb|mb|gigabytes?|gigs?|terabytes?|g|t|go|mo|to(?=\s*(?:ssd|hdd|nvme|sas|$)))\b(?!\s*\/\s*s)/gi;
 const RAM_HINT = /^[\s\-:(]*(?:of\s+)?(?:lp)?(?:ddr\d?\w*|ram|memory|mem|unified|ecc)\b/i;
 const STORAGE_HINT =
   /^[\s\-:(]*(?:m\.?2\s+)?(?:(?:pcie|sata|sas|nvme)\s+)*(?:ssd|hdd|nvme|sas|sata|emmc|disk|drive|hard|storage|rom)\w*/i;
 const RAM_PREFIX = /(?:\bram|\bmemory|\bmem|\bddr\d\w*)[\s:=-]*$/i;
 const STORAGE_PREFIX = /(?:\bssd|\bhdd|\bnvme|\bdisk|\bstorage|\bdrive)[\s:=-]*$/i;
 
+/** "Go", "Mo" and "To" are French for GB, MB and TB. */
 export function findCapacities(text: string): Capacity[] {
   const capacities: Capacity[] = [];
   for (const match of text.matchAll(CAPACITY_PATTERN)) {
     const unit = (match[3] ?? "").toLowerCase();
     const isTerabytes = unit.startsWith("t");
-    const multiplier = isTerabytes ? 1000 : unit === "mb" ? 1 / 1024 : 1;
+    const multiplier = isTerabytes ? 1000 : unit === "mb" || unit === "mo" ? 1 / 1024 : 1;
     const start = match.index;
     let end = start + match[0].length;
     const textAfter = text.slice(end);

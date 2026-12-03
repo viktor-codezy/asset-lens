@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "fixtures": "node test/buildFixtures.mjs",
+    "fixtures:unseen": "node test/buildUnseenFixtures.mjs",
     "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput"
   },
   "devDependencies": {

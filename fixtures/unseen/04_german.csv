@@ -1,0 +1,4 @@
+Gerätetyp;Hersteller;Modell;Seriennummer;Prozessor;Arbeitsspeicher;Festplatte;Bildschirm
+Notebook;Lenovo;ThinkPad L14 Gen 4;PF4XK2L9;Ryzen 5 PRO 7530U;16 GB;512 GB SSD;14,0 Zoll
+Notebook;HP;EliteBook 650 G10;5CG3312QWE;i5-1335U;8 GB;256 GB SSD;15,6 Zoll
+Server;Dell;PowerEdge T350;9KL31T3;Xeon E-2314;32 GB;2 x 2 TB HDD;

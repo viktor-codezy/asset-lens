@@ -88,6 +88,32 @@ describe("unseen layouts", () => {
     });
   });
 
+  it("keeps devices apart when their labels repeat down the sheet", () => {
+    const tables = extractRows([
+      ["Make", "Dell"],
+      ["Model", "Latitude 5420"],
+      ["Serial", "7HKQ2M3"],
+      ["", ""],
+      ["Make", "HP"],
+      ["Model", "ProBook 450"],
+      ["Serial", "5CD1234ABC"],
+    ]);
+    expect(tables.map((table) => [table.firstRowIndex, table.assets[0]?.serialNumber])).toEqual([
+      [0, "7HKQ2M3"],
+      [4, "5CD1234ABC"],
+    ]);
+  });
+
+  it("uses a name column as the model only when it holds product names", () => {
+    const named = (name: string) =>
+      allAssets([
+        ["Device name", "Serial", "RAM"],
+        [name, "7HKQ2M3", "16GB"],
+      ])[0];
+    expect(named("Dell Latitude 5440")?.model).toBe("Latitude 5440");
+    expect(named("SYD-LT-01")).toMatchObject({ model: null, extraFields: { hostname: "SYD-LT-01" } });
+  });
+
   it("reads a sideways table", () => {
     const assets = allAssets([
       ["Make", "Dell", "HP"],
@@ -280,6 +306,32 @@ describe("warnings and confidence", () => {
       ["Latitude 5420", "1.23E+12"],
     ]);
     expect(asset?.evidence.find((item) => item.fieldName === "serial_number")?.confidence).toBeLessThan(0.5);
+  });
+
+  it.each([
+    ["a repeated character", { serial: "0000000" }, "suspicious_serial"],
+    ["a very short serial", { serial: "A1" }, "suspicious_serial"],
+    ["far too little RAM", { ram: "512 MB" }, "unusual_ram"],
+    ["far too much RAM", { ram: "9000 GB" }, "unusual_ram"],
+    ["an unknown kind of device", { model: "Synology DS920+ NAS" }, "possible_non_computer"],
+    ["a value the app is unsure about", { serial: "1.23E+12" }, "low_confidence"],
+  ])("warns about %s", (_, changed, code) => {
+    const { type, model, serial, ram } = {
+      type: "",
+      model: "Latitude 5420",
+      serial: "7HKQ2M3",
+      ram: "16GB",
+      ...changed,
+    };
+    const assets = allAssets([
+      ["Type", "Model", "Serial", "RAM"],
+      [type, model, serial, ram],
+      ["Laptop", "Dell XPS 15", "3XQ9PK3", "16GB"],
+      ["Laptop", "HP ProBook 450", "5CD1234ABC", "8GB"],
+    ]);
+    const [first, second] = computeWarnings(assets);
+    expect(first?.map((warning) => warning.code)).toContain(code);
+    expect(second).toEqual([]);
   });
 
   it("records the original cell for every value", () => {

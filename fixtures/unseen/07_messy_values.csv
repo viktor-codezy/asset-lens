@@ -1,0 +1,7 @@
+type,make,model no,SERIAL#,proc,mem,hd,scrn
+LAPTOP,DELL INC.,LATITUDE 5520,ABC1D23,INTEL(R) CORE(TM) I7-1185G7 @ 3.00GHZ,16384MB,0.5TB,15.6''
+lap top,Hewlett-Packard,EliteBook 830 G7,5CG0987ZZZ,i5 10310U,16 gig,256 gigs ssd,"13,3"""
+nb,lenovo,ThinkPad E15,pf2ab34c,AMD Ryzen 7 4700U,2x8GB,512 GB M.2 NVMe,15.6-inch
+tower,Dell,Precision 3650,ABC1D23,Xeon W-1350,64 GB DDR4,512GB SSD + 2TB HDD,none
+MacBook,Apple,MacBook Pro 16,C02ZK1ABMD6T,M1 Max,64,1000GB,16.2
+Laptop,Acer,TravelMate P2,unknown,i3-1115G4,4GB,128GB eMMC,14in

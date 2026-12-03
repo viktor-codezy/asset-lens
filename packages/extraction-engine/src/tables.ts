@@ -51,8 +51,8 @@ export function locateTables(sheet: RawSheet): LocatedTable[] {
   if (sheet.rows.length === 0) return [];
   const headerRows = sheet.rows.flatMap((row, index) => (isHeaderRow(row) ? [index] : []));
   if (headerRows.length === 0) {
-    const sideways = locateSidewaysTable(sheet);
-    return [sideways ?? locateTableWithoutFullHeader(sheet)];
+    const sidewaysTables = locateSidewaysTables(sheet);
+    return sidewaysTables.length > 0 ? sidewaysTables : [locateTableWithoutFullHeader(sheet)];
   }
 
   // A header that repeats (printed pages) belongs to the same table; a different header starts a new one.
@@ -106,15 +106,33 @@ function mergeHeaderRows(
   return { headerRowIndex: continuesBelow ? headerRowIndex + 1 : headerRowIndex, headers };
 }
 
-function locateSidewaysTable(sheet: RawSheet): LocatedTable | null {
+function locateSidewaysTables(sheet: RawSheet): LocatedTable[] {
   const firstColumn = sheet.rows.map((row) => row[0] ?? "");
   const columnScore = scoreHeaderRow(firstColumn);
   const width = sheet.rows[0]?.length ?? 0;
-  if (width < 2 || columnScore.matchedFields < 3 || columnScore.looksLikeData) return null;
-  const usefulRows = sheet.rows.filter((row) => row.slice(1).some((cell) => cleanText(cell) !== ""));
+  if (width < 2 || columnScore.matchedFields < 3 || columnScore.looksLikeData) return [];
+  const blockStarts = findRepeatedBlocks(firstColumn);
+  return blockStarts.map((blockStart, blockIndex) => {
+    const firstRowIndex = blockIndex === 0 ? 0 : blockStart;
+    const rows = sheet.rows.slice(firstRowIndex, blockStarts[blockIndex + 1]);
+    const name = blockStarts.length > 1 ? `${sheet.name} (table ${blockIndex + 1})` : sheet.name;
+    return turnSideways(name, firstRowIndex, rows, width);
+  });
+}
+
+/** "Device, Serial, CPU, Device, Serial, CPU" lists one device after another. Each repeat starts a new block. */
+function findRepeatedBlocks(labels: string[]): number[] {
+  const firstIndex = labels.findIndex((label) => matchHeader(label) !== null);
+  const firstLabel = cleanText(labels[firstIndex]).toLowerCase();
+  const repeats = labels.flatMap((label, index) => (cleanText(label).toLowerCase() === firstLabel ? [index] : []));
+  return repeats.length > 1 ? repeats : [0];
+}
+
+function turnSideways(name: string, firstRowIndex: number, rows: string[][], width: number): LocatedTable {
+  const usefulRows = rows.filter((row) => row.slice(1).some((cell) => cleanText(cell) !== ""));
   const rawCells = Array.from({ length: width }, (_, columnIndex) => usefulRows.map((row) => row[columnIndex] ?? ""));
   const headers = (rawCells[0] ?? []).map((cell) => cleanText(cell) || null);
-  return { name: sheet.name, firstRowIndex: 0, isTransposed: true, headerRowIndex: 0, headers, rawCells };
+  return { name, firstRowIndex, isTransposed: true, headerRowIndex: 0, headers, rawCells };
 }
 
 /** Either there is no header at all, or only a lone one such as "Assets" above a single column. */

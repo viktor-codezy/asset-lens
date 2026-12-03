@@ -25,7 +25,8 @@ export async function signedInCookie(app: INestApplication<App>): Promise<string
   return `${SESSION_COOKIE}=${token}`;
 }
 
-export const readFixture = (name: string) => readFileSync(path.join(__dirname, "../../../fixtures", name));
+export const FIXTURES = path.join(__dirname, "../../../fixtures");
+export const readFixture = (name: string) => readFileSync(path.join(FIXTURES, name));
 
 export async function upload(
   app: INestApplication<App>,
