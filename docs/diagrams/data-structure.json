@@ -1,0 +1,400 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "AssetLens database",
+    "locale": "en",
+    "feedback_links": false,
+    "output": "docs/diagrams/data-structure.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 90,
+    "gapY": 50
+  },
+  "entities": [
+    {
+      "id": "app_user",
+      "label": "app_user",
+      "tag": "settings",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "password_hash",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        }
+      ]
+    },
+    {
+      "id": "learned_mapping",
+      "label": "learned_mapping",
+      "tag": "settings",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "normalized_header",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "target_field",
+          "type": "text"
+        },
+        {
+          "name": "usage_count",
+          "type": "integer"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        }
+      ]
+    },
+    {
+      "id": "asset_import",
+      "label": "asset_import",
+      "tag": "file",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "file_name",
+          "type": "text"
+        },
+        {
+          "name": "file_size_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "error_message",
+          "type": "text?"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        }
+      ]
+    },
+    {
+      "id": "import_sheet",
+      "label": "import_sheet",
+      "tag": "file",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "asset_import_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "asset_import.id"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        },
+        {
+          "name": "first_row_index",
+          "type": "integer"
+        },
+        {
+          "name": "is_transposed",
+          "type": "boolean"
+        },
+        {
+          "name": "header_row_index",
+          "type": "integer?"
+        },
+        {
+          "name": "raw_cells",
+          "type": "jsonb"
+        },
+        {
+          "name": "skipped_rows",
+          "type": "jsonb"
+        }
+      ]
+    },
+    {
+      "id": "column_mapping",
+      "label": "column_mapping",
+      "tag": "file",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "import_sheet_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "import_sheet.id"
+        },
+        {
+          "name": "column_index",
+          "type": "integer"
+        },
+        {
+          "name": "header_text",
+          "type": "text?"
+        },
+        {
+          "name": "target_field",
+          "type": "text"
+        },
+        {
+          "name": "confidence",
+          "type": "numeric(3,2)"
+        },
+        {
+          "name": "source",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "asset",
+      "label": "asset",
+      "tag": "asset",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "import_sheet_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "import_sheet.id"
+        },
+        {
+          "name": "source_row_index",
+          "type": "integer"
+        },
+        {
+          "name": "asset_type",
+          "type": "text"
+        },
+        {
+          "name": "is_computer",
+          "type": "boolean?"
+        },
+        {
+          "name": "manufacturer",
+          "type": "text?"
+        },
+        {
+          "name": "model",
+          "type": "text?"
+        },
+        {
+          "name": "serial_number",
+          "type": "text?"
+        },
+        {
+          "name": "cpu",
+          "type": "text?"
+        },
+        {
+          "name": "ram_gb",
+          "type": "numeric(12,2)?"
+        },
+        {
+          "name": "screen_size_inches",
+          "type": "numeric(4,1)?"
+        },
+        {
+          "name": "extra_fields",
+          "type": "jsonb"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        }
+      ]
+    },
+    {
+      "id": "asset_storage",
+      "label": "asset_storage",
+      "tag": "asset",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "asset_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "asset.id"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        },
+        {
+          "name": "drive_quantity",
+          "type": "integer"
+        },
+        {
+          "name": "capacity_gb",
+          "type": "numeric(14,2)"
+        },
+        {
+          "name": "drive_type",
+          "type": "text"
+        },
+        {
+          "name": "raid_level",
+          "type": "text?"
+        }
+      ]
+    },
+    {
+      "id": "asset_field_evidence",
+      "label": "asset_field_evidence",
+      "tag": "asset",
+      "row": 2,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "asset_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "asset.id"
+        },
+        {
+          "name": "field_name",
+          "type": "text"
+        },
+        {
+          "name": "source_column_index",
+          "type": "integer?"
+        },
+        {
+          "name": "source_text",
+          "type": "text?"
+        },
+        {
+          "name": "confidence",
+          "type": "numeric(3,2)"
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "import_sheet_asset_import",
+      "from": "import_sheet",
+      "to": "asset_import",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one"
+    },
+    {
+      "id": "column_mapping_import_sheet",
+      "from": "column_mapping",
+      "to": "import_sheet",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one"
+    },
+    {
+      "id": "asset_import_sheet",
+      "from": "asset",
+      "to": "import_sheet",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one"
+    },
+    {
+      "id": "asset_storage_asset",
+      "from": "asset_storage",
+      "to": "asset",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one"
+    },
+    {
+      "id": "asset_field_evidence_asset",
+      "from": "asset_field_evidence",
+      "to": "asset",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one"
+    }
+  ]
+}
