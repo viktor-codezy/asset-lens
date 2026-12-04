@@ -6,3 +6,4 @@
 .git
 **/test-results
 **/playwright-report
+docs

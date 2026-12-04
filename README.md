@@ -4,6 +4,12 @@ Upload a messy IT spreadsheet. Get one clean list of laptops, desktops and serve
 
 The main idea: **every value can be checked.** Click an asset to see its original spreadsheet row, which cells each value came from, and how sure the app is.
 
+## Demo
+
+[![Sign in, upload a file, review and correct the result](docs/demo/asset-lens-demo.gif)](docs/demo/asset-lens-demo.mp4)
+
+Click the picture to open the [full video](docs/demo/asset-lens-demo.mp4) (67 seconds, no sound).
+
 ## Run it
 
 You need Docker. Nothing else.
