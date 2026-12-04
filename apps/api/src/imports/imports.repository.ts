@@ -9,6 +9,7 @@ import { ColumnMappingEntity } from "../database/entities/columnMapping.entity";
 import { ImportSheetEntity } from "../database/entities/importSheet.entity";
 import { INSERT_CHUNK_SIZE } from "./import.constants";
 import type { IdentifiedTable } from "./import.interfaces";
+import { ImportsHelper } from "./imports.helper";
 
 async function insertInChunks<Entity extends ObjectLiteral>(
   manager: EntityManager,
@@ -27,16 +28,6 @@ async function insertInChunks<Entity extends ObjectLiteral>(
     ids.push(...result.identifiers.map((identifier) => String(identifier["id"])));
   }
   return ids;
-}
-
-function groupBy<Row>(rows: Row[], key: (row: Row) => string): Map<string, Row[]> {
-  const groups = new Map<string, Row[]>();
-  for (const row of rows) {
-    const group = groups.get(key(row));
-    if (group) group.push(row);
-    else groups.set(key(row), [row]);
-  }
-  return groups;
 }
 
 @Injectable()
@@ -157,60 +148,6 @@ export class ImportsRepository {
       }),
       manager.find(AssetFieldEvidenceEntity, { where: { asset: { importSheetId: In(sheetIds) } } }),
     ]);
-    const mappingsBySheet = groupBy(mappings, (mapping) => mapping.importSheetId);
-    const assetsBySheet = groupBy(assets, (asset) => asset.importSheetId);
-    const drivesByAsset = groupBy(drives, (drive) => drive.assetId);
-    const evidenceByAsset = groupBy(evidence, (item) => item.assetId);
-
-    return sheets.map((sheet) => {
-      const sheetAssets = assetsBySheet.get(sheet.id) ?? [];
-      return {
-        id: sheet.id,
-        name: sheet.name,
-        position: sheet.position,
-        firstRowIndex: sheet.firstRowIndex,
-        isTransposed: sheet.isTransposed,
-        headerRowIndex: sheet.headerRowIndex,
-        rawCells: sheet.rawCells,
-        skippedRows: sheet.skippedRows,
-        columnMappings: (mappingsBySheet.get(sheet.id) ?? []).map(
-          ({ columnIndex, headerText, targetField, confidence, source }) => ({
-            columnIndex,
-            headerText,
-            targetField,
-            confidence,
-            source,
-          }),
-        ),
-        assetIds: sheetAssets.map((asset) => asset.id),
-        assets: sheetAssets.map((asset) => ({
-          sourceRowIndex: asset.sourceRowIndex,
-          assetType: asset.assetType,
-          isComputer: asset.isComputer,
-          manufacturer: asset.manufacturer,
-          model: asset.model,
-          serialNumber: asset.serialNumber,
-          cpu: asset.cpu,
-          ramGb: asset.ramGb,
-          screenSizeInches: asset.screenSizeInches,
-          extraFields: asset.extraFields,
-          storage: (drivesByAsset.get(asset.id) ?? []).map(({ driveQuantity, capacityGb, driveType, raidLevel }) => ({
-            driveQuantity,
-            capacityGb,
-            driveType,
-            raidLevel,
-          })),
-          evidence: (evidenceByAsset.get(asset.id) ?? []).map(
-            ({ fieldName, sourceColumnIndex, sourceText, confidence, reason }) => ({
-              fieldName,
-              sourceColumnIndex,
-              sourceText,
-              confidence,
-              reason,
-            }),
-          ),
-        })),
-      };
-    });
+    return ImportsHelper.toIdentifiedTables({ sheets, mappings, assets, drives, evidence });
   }
 }
