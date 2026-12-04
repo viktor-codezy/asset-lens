@@ -20,6 +20,7 @@ import { ApiBody, ApiConsumes, ApiTags } from "@nestjs/swagger";
 import type { Response } from "express";
 import { ExportQueryDto } from "./dto/exportQuery.dto";
 import { UpdateMappingDto } from "./dto/updateMapping.dto";
+import { ImportsHelper } from "./imports.helper";
 import { ImportsService } from "./imports.service";
 import { MAX_FILE_BYTES } from "./import.constants";
 
@@ -34,7 +35,7 @@ export class ImportsController {
   @UseInterceptors(FileInterceptor("file", { limits: { fileSize: MAX_FILE_BYTES, files: 1 } }))
   upload(@UploadedFile() file: Express.Multer.File | undefined): Promise<ImportResponse> {
     if (!file) throw new BadRequestException("Please choose a file.");
-    return this.importsService.importFile(decodeFileName(file.originalname), file.buffer);
+    return this.importsService.importFile(ImportsHelper.decodeFileName(file.originalname), file.buffer);
   }
 
   @Get()
@@ -74,10 +75,4 @@ export class ImportsController {
     // The byte order mark makes Excel read accents correctly.
     response.send(isCsv ? `\ufeff${importToCsv(result)}` : JSON.stringify(result, null, 2));
   }
-}
-
-/** Multer reads names as Latin-1, which breaks Vietnamese and other accented names. */
-function decodeFileName(originalName: string): string {
-  const decoded = Buffer.from(originalName, "latin1").toString("utf8");
-  return decoded.includes("�") ? originalName : decoded;
 }
