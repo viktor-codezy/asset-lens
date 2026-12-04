@@ -1,4 +1,4 @@
-import type { ColumnMapping, ImportResponse, ImportSummary } from "@asset-lens/contracts";
+import type { ImportResponse, ImportSummary } from "@asset-lens/contracts";
 import {
   extractSheets,
   readSpreadsheet,
@@ -6,11 +6,11 @@ import {
   SpreadsheetError,
   type LearnedMappings,
 } from "@asset-lens/extraction-engine";
-import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { DatabaseConnectionService } from "../database/databaseConnection.service";
 import { LearnedMappingsService } from "../mappings/learnedMappings.service";
 import type { UpdateMappingDto } from "./dto/updateMapping.dto";
-import { toImportResponse } from "./importMapper";
+import { ImportsHelper } from "./imports.helper";
 import { ImportsRepository } from "./imports.repository";
 import { HISTORY_LIMIT } from "./import.constants";
 
@@ -35,7 +35,7 @@ export class ImportsService {
         this.logger.error("The import could not be saved", error instanceof Error ? error.stack : undefined);
       }
     }
-    return toImportResponse(
+    return ImportsHelper.toImportResponse(
       null,
       fileName,
       new Date(),
@@ -68,7 +68,7 @@ export class ImportsService {
     await this.databaseConnection.requireAvailable();
     const savedImport = await this.importsRepository.findImport(importId);
     if (!savedImport) throw new NotFoundException("This import does not exist.");
-    return toImportResponse(
+    return ImportsHelper.toImportResponse(
       savedImport.id,
       savedImport.fileName,
       savedImport.createdAt,
@@ -89,20 +89,7 @@ export class ImportsService {
     );
     if (!table) throw new NotFoundException("This sheet does not exist in this import.");
 
-    const choices = new Map(request.columns.map((column) => [column.columnIndex, column.targetField]));
-    const knownColumns = new Set(table.columnMappings.map((mapping) => mapping.columnIndex));
-    if ([...choices.keys()].some((columnIndex) => !knownColumns.has(columnIndex))) {
-      throw new BadRequestException("One of the columns does not exist in this sheet.");
-    }
-
-    const changedMappings: ColumnMapping[] = [];
-    const columnMappings = table.columnMappings.map((mapping): ColumnMapping => {
-      const targetField = choices.get(mapping.columnIndex);
-      if (!targetField || targetField === mapping.targetField) return mapping;
-      const changed: ColumnMapping = { ...mapping, targetField, confidence: 1, source: "user" };
-      changedMappings.push(changed);
-      return changed;
-    });
+    const { columnMappings, changedMappings } = ImportsHelper.applyColumnChoices(table.columnMappings, request.columns);
     const updatedTable = reextractTable({ ...table, columnMappings });
 
     await this.importsRepository.transaction(async (manager) => {
