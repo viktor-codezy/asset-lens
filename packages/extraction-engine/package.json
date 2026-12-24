@@ -17,13 +17,13 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
-    "@types/papaparse": "^5.5.2",
+    "@types/papaparse": "^5.5.3",
     "vitest": "^5.1.2",
-    "write-excel-file": "^4.1.1"
+    "write-excel-file": "^4.1.21"
   },
   "dependencies": {
     "@asset-lens/contracts": "workspace:*",
-    "papaparse": "^5.7.1",
-    "read-excel-file": "^9.3.20"
+    "papaparse": "^5.7.2",
+    "read-excel-file": "^9.3.30"
   }
 }
